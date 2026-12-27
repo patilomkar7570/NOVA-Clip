@@ -45,37 +45,24 @@ public partial class FloatingPanelViewModel : ObservableObject
     private bool _isExpanded = true;
 
     [ObservableProperty]
-    private string _activeTab = "Clips"; // "Clips", "Media", "Shelf", "Controls", "Notes", "Search"
+    private string _activeTab = "Clips"; // "Clips", "Calendar", "DropDock"
 
     [ObservableProperty]
     private string _clockText = DateTime.Now.ToString("HH:mm");
 
     [ObservableProperty]
-    private MediaPlaybackInfo _mediaInfo = new();
+    private DateTime _selectedCalendarDate = DateTime.Today;
 
     [ObservableProperty]
-    private string _notesText = string.Empty;
+    private string _reminderInput = string.Empty;
 
-    [ObservableProperty]
-    private string _todoInput = string.Empty;
-
-    [ObservableProperty]
-    private string _quickSearchQuery = string.Empty;
-
-    [ObservableProperty]
-    private string _notchStatusBanner = string.Empty;
-
-    public bool ShowMediaTab => _settings.NotchShowMediaTab;
-    public bool ShowFileShelfTab => _settings.NotchShowFileShelfTab;
-    public bool ShowControlsTab => _settings.NotchShowControlsTab;
-    public bool ShowNotesTab => _settings.NotchShowNotesTab;
-    public bool ShowSearchTab => _settings.NotchShowSearchTab;
+    public bool ShowCalendarTab => _settings.NotchShowCalendarTab;
+    public bool ShowDropDockTab => _settings.NotchShowDropDockTab;
 
     public ObservableCollection<ItemCardViewModel> Items { get; } = [];
     public ObservableCollection<ItemCardViewModel> RecentSlots { get; } = [];
     public ObservableCollection<NotchShelfItem> ShelfItems { get; } = [];
-    public ObservableCollection<NotchTodoItem> Todos { get; } = [];
-    public ObservableCollection<QuickLaunchResult> QuickSearchResults { get; } = [];
+    public ObservableCollection<NotchReminderItem> Reminders { get; } = [];
 
     public event Action? CloseRequested;
     public event Action<string, string>? NotificationRequested;
@@ -103,24 +90,12 @@ public partial class FloatingPanelViewModel : ObservableObject
         _productivityService = productivityService ?? new NotchProductivityService();
         _systemControls = systemControls ?? new SystemControlsService();
 
-        _notesText = _productivityService.LoadNotes();
-        foreach (var t in _productivityService.LoadTodos())
+        foreach (var r in _productivityService.LoadReminders())
         {
-            Todos.Add(t);
+            Reminders.Add(r);
         }
 
-        RefreshQuickSearch();
         _clipboardService.ItemCaptured += item => System.Windows.Application.Current?.Dispatcher.InvokeAsync(() => LoadItemsAsync());
-    }
-
-    partial void OnNotesTextChanged(string value)
-    {
-        _productivityService.SaveNotes(value);
-    }
-
-    partial void OnQuickSearchQueryChanged(string value)
-    {
-        RefreshQuickSearch();
     }
 
     public void RefreshDynamicState()
@@ -129,21 +104,8 @@ public partial class FloatingPanelViewModel : ObservableObject
             ? DateTime.Now.ToString("ddd, MMM d · HH:mm")
             : DateTime.Now.ToString("HH:mm");
 
-        MediaInfo = _systemControls.GetCurrentMediaInfo();
-        OnPropertyChanged(nameof(ShowMediaTab));
-        OnPropertyChanged(nameof(ShowFileShelfTab));
-        OnPropertyChanged(nameof(ShowControlsTab));
-        OnPropertyChanged(nameof(ShowNotesTab));
-        OnPropertyChanged(nameof(ShowSearchTab));
-    }
-
-    private void RefreshQuickSearch()
-    {
-        QuickSearchResults.Clear();
-        foreach (var r in _productivityService.SearchQuickLaunch(QuickSearchQuery))
-        {
-            QuickSearchResults.Add(r);
-        }
+        OnPropertyChanged(nameof(ShowCalendarTab));
+        OnPropertyChanged(nameof(ShowDropDockTab));
     }
 
     partial void OnSearchQueryChanged(string value)
@@ -378,65 +340,7 @@ public partial class FloatingPanelViewModel : ObservableObject
         if (!string.IsNullOrWhiteSpace(tabName))
         {
             ActiveTab = tabName;
-            if (tabName == "Search")
-            {
-                RefreshQuickSearch();
-            }
-            else if (tabName == "Media")
-            {
-                MediaInfo = _systemControls.GetCurrentMediaInfo();
-            }
         }
-    }
-
-    [RelayCommand]
-    public void MediaPlayPause() => _systemControls.MediaPlayPause();
-
-    [RelayCommand]
-    public void MediaNext() => _systemControls.MediaNext();
-
-    [RelayCommand]
-    public void MediaPrevious() => _systemControls.MediaPrevious();
-
-    [RelayCommand]
-    public void VolumeUp()
-    {
-        _systemControls.VolumeUp();
-        NotchStatusBanner = "Volume +";
-    }
-
-    [RelayCommand]
-    public void VolumeDown()
-    {
-        _systemControls.VolumeDown();
-        NotchStatusBanner = "Volume -";
-    }
-
-    [RelayCommand]
-    public void VolumeMute()
-    {
-        _systemControls.VolumeMuteToggle();
-        NotchStatusBanner = "Mute toggled";
-    }
-
-    [RelayCommand]
-    public void ScreenSnip() => _systemControls.TriggerScreenSnip();
-
-    [RelayCommand]
-    public void OpenDownloads() => _systemControls.OpenDownloadsFolder();
-
-    [RelayCommand]
-    public void OpenWindowsSettings(string uri) => _systemControls.OpenWindowsSettings(string.IsNullOrWhiteSpace(uri) ? "ms-settings:" : uri);
-
-    [RelayCommand]
-    public void CopyPhoneSyncUrl()
-    {
-        try
-        {
-            System.Windows.Clipboard.SetText(PhoneSyncUrl);
-            NotchStatusBanner = "Phone Sync URL copied!";
-        }
-        catch { }
     }
 
     public void AddShelfFiles(string[] paths)
@@ -478,58 +382,35 @@ public partial class FloatingPanelViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void AddTodo()
+    public void AddReminder()
     {
-        if (string.IsNullOrWhiteSpace(TodoInput)) return;
-        var parsed = NotchProductivityService.ParseTodoInput(TodoInput);
+        if (string.IsNullOrWhiteSpace(ReminderInput)) return;
+        var parsed = NotchProductivityService.ParseReminderInput(ReminderInput, SelectedCalendarDate);
         if (string.IsNullOrWhiteSpace(parsed.Text)) return;
-        Todos.Insert(0, parsed);
-        TodoInput = string.Empty;
-        _productivityService.SaveTodos(Todos);
+        Reminders.Insert(0, parsed);
+        ReminderInput = string.Empty;
+        _productivityService.SaveReminders(Reminders);
     }
 
     [RelayCommand]
-    public void ToggleTodo(NotchTodoItem? item)
+    public void ToggleReminder(NotchReminderItem? item)
     {
         if (item == null) return;
         item.IsCompleted = !item.IsCompleted;
-        _productivityService.SaveTodos(Todos);
-        // Refresh collection item binding
-        int idx = Todos.IndexOf(item);
+        _productivityService.SaveReminders(Reminders);
+        int idx = Reminders.IndexOf(item);
         if (idx >= 0)
         {
-            Todos.RemoveAt(idx);
-            Todos.Insert(idx, item);
+            Reminders.RemoveAt(idx);
+            Reminders.Insert(idx, item);
         }
     }
 
     [RelayCommand]
-    public void RemoveTodo(NotchTodoItem? item)
+    public void RemoveReminder(NotchReminderItem? item)
     {
         if (item == null) return;
-        Todos.Remove(item);
-        _productivityService.SaveTodos(Todos);
-    }
-
-    [RelayCommand]
-    public void ExecuteQuickLaunch(QuickLaunchResult? item)
-    {
-        if (item == null) return;
-        if (item.Kind == "Calc")
-        {
-            try
-            {
-                System.Windows.Clipboard.SetText(item.TargetPath);
-                NotchStatusBanner = $"Copied {item.TargetPath}";
-            }
-            catch { }
-            return;
-        }
-
-        NotchProductivityService.LaunchItem(item);
-        if (_settings.NotchAutoCollapse)
-        {
-            IsExpanded = false;
-        }
+        Reminders.Remove(item);
+        _productivityService.SaveReminders(Reminders);
     }
 }

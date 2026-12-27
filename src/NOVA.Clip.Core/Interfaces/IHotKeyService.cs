@@ -4,8 +4,7 @@ public enum HotKeyAction
 {
     ToggleFloatingPanel,
     CopyNext,
-    PasteNext,
-    QuickLaunch
+    PasteNext
 }
 
 public class HotKeyEventArgs : EventArgs

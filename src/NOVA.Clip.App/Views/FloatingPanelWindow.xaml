@@ -25,7 +25,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="#94A3B8" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Padding" Value="10,4" />
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FontSize" Value="11" />
@@ -82,9 +82,7 @@
     </Window.Resources>
 
     <Grid>
-        <!-- ========================================================= -->
-        <!-- STATE 1: COLLAPSED DYNAMIC NOTCH PILL                     -->
-        <!-- ========================================================= -->
+        <!-- STATE 1: COLLAPSED DYNAMIC NOTCH PILL -->
         <Border x:Name="CollapsedPillBorder"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
@@ -110,7 +108,6 @@
             </Border.Effect>
 
             <StackPanel x:Name="CollapsedPillContent" Orientation="Horizontal" VerticalAlignment="Center">
-                <!-- White-box Black NOVA Clip Logo -->
                 <Border Width="20" Height="20" CornerRadius="6" Background="#FFFFFF" Margin="0,0,8,0">
                     <Image Source="pack://application:,,,/Resources/logo.png"
                            Width="13" Height="13"
@@ -132,21 +129,10 @@
                            FontWeight="Medium"
                            Foreground="#94A3B8"
                            VerticalAlignment="Center" />
-
-                <!-- Active Media Indicator Dot -->
-                <Border Background="#10B981"
-                        Width="7" Height="7"
-                        CornerRadius="4"
-                        Margin="8,0,0,0"
-                        VerticalAlignment="Center"
-                        Visibility="{Binding MediaInfo.IsActive, Converter={StaticResource BoolToVis}}"
-                        ToolTip="{Binding MediaInfo.Title}" />
             </StackPanel>
         </Border>
 
-        <!-- ========================================================= -->
-        <!-- STATE 2: EXPANDED DYNAMIC NOTCH HUB                       -->
-        <!-- ========================================================= -->
+        <!-- STATE 2: EXPANDED DYNAMIC NOTCH -->
         <Border x:Name="ExpandedIslandBorder"
                 Background="#121316"
                 BorderBrush="#2C2F3A"
@@ -174,7 +160,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- TOP HEADER BAR: Logo + Phone Sync + Notch Tabs + Controls -->
+                <!-- TOP HEADER BAR -->
                 <Grid Grid.Row="0" Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -183,7 +169,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- White-box Black Logo (Click opens full dashboard) -->
+                    <!-- White-box Black Logo -->
                     <Button Grid.Column="0"
                             Command="{Binding OpenFullAppCommand}"
                             Background="Transparent"
@@ -207,7 +193,7 @@
                             BorderBrush="#334155"
                             BorderThickness="1"
                             Padding="7,3"
-                            Margin="0,0,6,0"
+                            Margin="0,0,8,0"
                             Cursor="Hand"
                             ToolTip="{Binding PhoneSyncHint}">
                         <Button.Template>
@@ -226,7 +212,7 @@
                         </Button.Template>
                     </Button>
 
-                    <!-- Notch Feature Tabs -->
+                    <!-- Tabs: Clips | Calendar | Drop Dock -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource NotchTabButtonStyle}"
                                 Command="{Binding SelectTabCommand}"
@@ -234,32 +220,17 @@
                                 Content="📋 Clips" />
                         <Button Style="{StaticResource NotchTabButtonStyle}"
                                 Command="{Binding SelectTabCommand}"
-                                CommandParameter="Media"
-                                Content="🎵 Media"
-                                Visibility="{Binding ShowMediaTab, Converter={StaticResource BoolToVis}}" />
+                                CommandParameter="Calendar"
+                                Content="📅 Calendar"
+                                Visibility="{Binding ShowCalendarTab, Converter={StaticResource BoolToVis}}" />
                         <Button Style="{StaticResource NotchTabButtonStyle}"
                                 Command="{Binding SelectTabCommand}"
-                                CommandParameter="Shelf"
-                                Content="📁 Shelf"
-                                Visibility="{Binding ShowFileShelfTab, Converter={StaticResource BoolToVis}}" />
-                        <Button Style="{StaticResource NotchTabButtonStyle}"
-                                Command="{Binding SelectTabCommand}"
-                                CommandParameter="Controls"
-                                Content="⚡ Controls"
-                                Visibility="{Binding ShowControlsTab, Converter={StaticResource BoolToVis}}" />
-                        <Button Style="{StaticResource NotchTabButtonStyle}"
-                                Command="{Binding SelectTabCommand}"
-                                CommandParameter="Notes"
-                                Content="📝 Notes"
-                                Visibility="{Binding ShowNotesTab, Converter={StaticResource BoolToVis}}" />
-                        <Button Style="{StaticResource NotchTabButtonStyle}"
-                                Command="{Binding SelectTabCommand}"
-                                CommandParameter="Search"
-                                Content="🔍 Search"
-                                Visibility="{Binding ShowSearchTab, Converter={StaticResource BoolToVis}}" />
+                                CommandParameter="DropDock"
+                                Content="📁 Drop Dock"
+                                Visibility="{Binding ShowDropDockTab, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
 
-                    <!-- Right Actions: Clock + Settings + Collapse/Close -->
+                    <!-- Right Actions -->
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ClockText}"
                                    FontSize="10.5"
@@ -424,13 +395,13 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- TAB 2: MEDIA CONTROLS -->
-                    <Border Background="#1A1C23" CornerRadius="10" Padding="12,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                    <!-- TAB 2: CALENDAR & REMINDERS -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Media">
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Calendar">
                                         <Setter Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -438,31 +409,101 @@
                         </Border.Style>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Text="{Binding MediaInfo.Title}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding MediaInfo.Subtitle}" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaPreviousCommand}" Content="⏮ Prev" />
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaPlayPauseCommand}" Content="⏯ Play/Pause" />
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaNextCommand}" Content="Next ⏭" />
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeDownCommand}" Content="🔉" ToolTip="Volume Down" />
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeMuteCommand}" Content="🔇" ToolTip="Mute" />
-                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeUpCommand}" Content="🔊" ToolTip="Volume Up" />
-                            </StackPanel>
+
+                            <!-- Month Calendar -->
+                            <Calendar Grid.Column="0"
+                                      SelectedDate="{Binding SelectedCalendarDate, Mode=TwoWay}"
+                                      Background="#FFFFFF"
+                                      BorderThickness="0"
+                                      VerticalAlignment="Center" />
+
+                            <!-- Reminders Panel -->
+                            <Grid Grid.Column="2" MaxHeight="170">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0"
+                                           Text="📅 Reminders (e.g. 'call mum 6pm' or 'dentist tomorrow 9:30')"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#94A3B8"
+                                           Margin="0,0,0,6" />
+
+                                <Grid Grid.Row="1" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding ReminderInput, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="#121316"
+                                             Foreground="#F8FAFC"
+                                             BorderBrush="#334155"
+                                             BorderThickness="1"
+                                             Padding="8,5"
+                                             FontSize="11.5"
+                                             KeyDown="ReminderInput_KeyDown" />
+                                    <Button Grid.Column="1"
+                                            Command="{Binding AddReminderCommand}"
+                                            Style="{StaticResource NotchActionBtnStyle}"
+                                            Padding="10,5"
+                                            Margin="6,0,0,0"
+                                            Content="Add" />
+                                </Grid>
+
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Reminders}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#232632" CornerRadius="6" Padding="8,4" Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0"
+                                                                  IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                                  Command="{Binding DataContext.ToggleReminderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                  CommandParameter="{Binding}"
+                                                                  VerticalAlignment="Center"
+                                                                  Margin="0,0,6,0" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="11.5" Foreground="#F8FAFC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding DueHint}" FontSize="10" Foreground="#38BDF8" VerticalAlignment="Center" Margin="8,0" />
+                                                        <Button Grid.Column="3"
+                                                                Command="{Binding DataContext.RemoveReminderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Background="Transparent"
+                                                                BorderThickness="0"
+                                                                Foreground="#64748B"
+                                                                Content="✕"
+                                                                FontSize="10"
+                                                                Cursor="Hand" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
                         </Grid>
                     </Border>
 
-                    <!-- TAB 3: FILE SHELF -->
-                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                    <!-- TAB 3: DROP DOCK -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1" MinHeight="82">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Shelf">
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="DropDock">
                                         <Setter Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -470,15 +511,15 @@
                         </Border.Style>
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="📁 File Shelf — Drop files here to hold &amp; drag out to any folder or app"
+                                <TextBlock Text="📁 Drop Dock — Swing or drop any files here, then drag them out anywhere"
                                            FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
                                 <Button Command="{Binding ClearShelfCommand}"
                                         HorizontalAlignment="Right"
                                         Style="{StaticResource NotchActionBtnStyle}"
                                         Padding="8,3"
-                                        Content="Clear Shelf" />
+                                        Content="Clear Dock" />
                             </Grid>
-                            <ItemsControl ItemsSource="{Binding ShelfItems}" MaxHeight="110">
+                            <ItemsControl ItemsSource="{Binding ShelfItems}" MaxHeight="120">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel />
@@ -498,7 +539,7 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📄" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center" />
                                                 <StackPanel Margin="0,0,8,0">
-                                                    <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" MaxWidth="150" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding FileSizeDisplay}" FontSize="9" Foreground="#94A3B8" />
                                                 </StackPanel>
                                                 <Button Command="{Binding DataContext.RemoveShelfItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -514,181 +555,6 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- TAB 4: QUICK CONTROLS -->
-                    <Border Background="#1A1C23" CornerRadius="10" Padding="8,6" BorderBrush="#2C2F3C" BorderThickness="1">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Controls">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <WrapPanel HorizontalAlignment="Center">
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeDownCommand}" Content="🔉 Vol -" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeMuteCommand}" Content="🔇 Mute" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeUpCommand}" Content="🔊 Vol +" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding ScreenSnipCommand}" Content="✂ Screenshot" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenDownloadsCommand}" Content="📥 Downloads" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="ms-settings:network-wifi" Content="📶 Wi-Fi" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="ms-settings:bluetooth" Content="🔷 Bluetooth" />
-                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding CopyPhoneSyncUrlCommand}" Content="📱 Copy Sync URL" />
-                        </WrapPanel>
-                    </Border>
-
-                    <!-- TAB 5: NOTES & TODO -->
-                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Notes">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <Grid Height="130">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Quick Scratchpad Notes -->
-                            <Grid Grid.Column="0">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Text="📝 Quick Notes (Auto-Saved)" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4" />
-                                <TextBox Grid.Row="1"
-                                         Text="{Binding NotesText, UpdateSourceTrigger=PropertyChanged}"
-                                         AcceptsReturn="True"
-                                         TextWrapping="Wrap"
-                                         VerticalScrollBarVisibility="Auto"
-                                         Background="#121316"
-                                         Foreground="#F8FAFC"
-                                         BorderBrush="#334155"
-                                         BorderThickness="1"
-                                         Padding="6"
-                                         FontSize="11.5" />
-                            </Grid>
-
-                            <!-- Todo Checklist -->
-                            <Grid Grid.Column="2">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Text="✅ Todo (e.g. 'call mum 6pm')" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4" />
-                                <Grid Grid.Row="1" Margin="0,0,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox Grid.Column="0"
-                                             Text="{Binding TodoInput, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="#121316"
-                                             Foreground="#F8FAFC"
-                                             BorderBrush="#334155"
-                                             BorderThickness="1"
-                                             Padding="6,4"
-                                             FontSize="11"
-                                             KeyDown="TodoInput_KeyDown" />
-                                    <Button Grid.Column="1"
-                                            Command="{Binding AddTodoCommand}"
-                                            Style="{StaticResource NotchActionBtnStyle}"
-                                            Padding="8,4"
-                                            Margin="4,0,0,0"
-                                            Content="Add" />
-                                </Grid>
-                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                                    <ItemsControl ItemsSource="{Binding Todos}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,2">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0"
-                                                              IsChecked="{Binding IsCompleted, Mode=OneWay}"
-                                                              Command="{Binding DataContext.ToggleTodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                              CommandParameter="{Binding}"
-                                                              VerticalAlignment="Center"
-                                                              Margin="0,0,6,0" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="11" Foreground="#F8FAFC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Column="2" Text="{Binding DueHint}" FontSize="9.5" Foreground="#38BDF8" VerticalAlignment="Center" Margin="6,0" />
-                                                    <Button Grid.Column="3"
-                                                            Command="{Binding DataContext.RemoveTodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding}"
-                                                            Background="Transparent"
-                                                            BorderThickness="0"
-                                                            Foreground="#64748B"
-                                                            Content="✕"
-                                                            FontSize="10"
-                                                            Cursor="Hand" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </Grid>
-                        </Grid>
-                    </Border>
-
-                    <!-- TAB 6: QUICK LAUNCH & CALCULATOR -->
-                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Search">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <StackPanel>
-                            <TextBox x:Name="QuickSearchBox"
-                                     Text="{Binding QuickSearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                                     Background="#121316"
-                                     Foreground="#F8FAFC"
-                                     BorderBrush="#3B82F6"
-                                     BorderThickness="1"
-                                     Padding="8,5"
-                                     FontSize="12"
-                                     Margin="0,0,0,6"
-                                     KeyDown="QuickSearchBox_KeyDown" />
-                            <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding QuickSearchResults}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Button Command="{Binding DataContext.ExecuteQuickLaunchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Background="Transparent"
-                                                    BorderThickness="0"
-                                                    HorizontalContentAlignment="Left"
-                                                    Padding="6,4"
-                                                    Cursor="Hand">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
                         </StackPanel>
                     </Border>
                 </Grid>

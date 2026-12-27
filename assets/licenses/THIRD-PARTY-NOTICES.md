@@ -11,13 +11,10 @@ NOVA Clip incorporates concepts, UI interaction patterns, and feature implementa
 - **License:** MIT License (see [`PIXELPERCH-LICENSE.txt`](PIXELPERCH-LICENSE.txt))
 
 ### Adapted Features & Capabilities in NOVA Clip v1.1.0
-The following Dynamic Notch & Productivity Hub capabilities in NOVA Clip are derived from / inspired by PixelPerch and re-implemented natively in C# / WPF with NOVA Clip branding:
-1. **Collapsible Dynamic Notch Pill**: Top-center compact pill displaying live clock/status that expands smoothly on hover or hotkey into an interactive hub, with idle display styles (Clock, Minimal Pill, Thin Line, Hidden) and fullscreen auto-hide.
-2. **Media Playback Controls**: Now-playing track detection and Play/Pause, Previous, Next, and Volume/Mute controls.
-3. **File Shelf**: Drag-and-drop temporary holding shelf in the notch for moving files between folders and apps.
-4. **Quick System Controls**: Master volume slider, mute toggle, screen snipping, lock screen, and Phone Sync quick copy.
-5. **Notes & Todo Scratchpad**: Local persistent quick notes and natural-language due-tag todo checklist.
-6. **Quick Launch & Instant Calculator**: Fast app/file search and inline arithmetic expression evaluator (`Alt + Space` or Notch Search tab).
+The following Dynamic Notch capabilities in NOVA Clip are derived from / inspired by PixelPerch and re-implemented natively in C# / WPF with NOVA Clip branding:
+1. **Collapsible Dynamic Notch Pill**: Top-center compact pill displaying live clock/status that expands smoothly on hover or hotkey, with idle display styles (Clock, Minimal Pill, Thin Line, Hidden) and fullscreen auto-hide.
+2. **Calendar & Reminders Page**: Month calendar view with natural-language reminder parsing (e.g. `"call mum tomorrow 6pm"`).
+3. **Drop Dock (File Shelf) Page**: Drag-and-drop temporary holding dock in the notch where you can swing/drop files and drag them right back out anywhere.
 
 All PixelPerch branding, logos, and assets have been replaced with **NOVA Clip** branding and icons.
 

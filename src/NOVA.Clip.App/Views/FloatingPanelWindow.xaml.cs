@@ -105,11 +105,6 @@ public partial class FloatingPanelWindow : Window
         Show();
         Activate();
         _ = _viewModel.LoadItemsAsync();
-
-        if (initialTab == "Search")
-        {
-            Dispatcher.InvokeAsync(() => QuickSearchBox.Focus(), DispatcherPriority.Input);
-        }
     }
 
     public void ApplySettingsLive()
@@ -258,9 +253,9 @@ public partial class FloatingPanelWindow : Window
         {
             e.Effects = DragDropEffects.Copy;
             if (!_viewModel.IsExpanded) ExpandNotch();
-            if (_settings.NotchShowFileShelfTab)
+            if (_settings.NotchShowDropDockTab)
             {
-                _viewModel.SelectTab("Shelf");
+                _viewModel.SelectTab("DropDock");
             }
         }
         else
@@ -276,9 +271,9 @@ public partial class FloatingPanelWindow : Window
             if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
             {
                 _viewModel.AddShelfFiles(files);
-                if (_settings.NotchShowFileShelfTab)
+                if (_settings.NotchShowDropDockTab)
                 {
-                    _viewModel.SelectTab("Shelf");
+                    _viewModel.SelectTab("DropDock");
                 }
             }
         }
@@ -392,20 +387,11 @@ public partial class FloatingPanelWindow : Window
         }
     }
 
-    private void TodoInput_KeyDown(object sender, KeyEventArgs e)
+    private void ReminderInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
         {
-            _viewModel.AddTodo();
-            e.Handled = true;
-        }
-    }
-
-    private void QuickSearchBox_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter && _viewModel.QuickSearchResults.Count > 0)
-        {
-            _viewModel.ExecuteQuickLaunch(_viewModel.QuickSearchResults[0]);
+            _viewModel.AddReminder();
             e.Handled = true;
         }
     }

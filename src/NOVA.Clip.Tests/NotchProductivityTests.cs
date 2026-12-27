@@ -18,49 +18,53 @@ public class NotchProductivityTests : IDisposable
     }
 
     [Fact]
-    public void ParseTodoInput_ExtractsDayAndTimeHints()
+    public void ParseReminderInput_ExtractsDayAndTimeHints()
     {
-        var item = NotchProductivityService.ParseTodoInput("call mum tomorrow 6pm");
+        var item = NotchProductivityService.ParseReminderInput("call mum tomorrow 6pm");
         item.Text.Should().Be("call mum");
         item.DueHint.Should().Be("Tomorrow 6PM");
+        item.DueDate.Should().Be(DateTime.Today.AddDays(1));
         item.IsCompleted.Should().BeFalse();
     }
 
     [Fact]
-    public void ParseTodoInput_ExtractsWeekdayHint()
+    public void ParseReminderInput_ExtractsWeekdayHint()
     {
-        var item = NotchProductivityService.ParseTodoInput("pay rent friday");
+        var item = NotchProductivityService.ParseReminderInput("pay rent friday");
         item.Text.Should().Be("pay rent");
         item.DueHint.Should().Be("Friday");
     }
 
     [Fact]
-    public void TryEvaluateExpression_EvaluatesArithmeticCorrectly()
+    public void ParseReminderInput_UsesSelectedCalendarDateWhenNoKeyword()
     {
-        bool ok = NotchProductivityService.TryEvaluateExpression("(12 + 8) * 5", out string result);
-        ok.Should().BeTrue();
-        result.Should().Be("100");
+        var target = new DateTime(2026, 12, 31);
+        var item = NotchProductivityService.ParseReminderInput("year end review 4pm", target);
+        item.Text.Should().Be("year end review");
+        item.DueDate.Should().Be(target);
+        item.DueHint.Should().Contain("4PM");
     }
 
     [Fact]
-    public void TryEvaluateExpression_RejectsPlainText()
+    public void Reminders_PersistAcrossReload()
     {
-        bool ok = NotchProductivityService.TryEvaluateExpression("hello world", out _);
-        ok.Should().BeFalse();
-    }
-
-    [Fact]
-    public void NotesAndTodos_PersistAcrossReload()
-    {
-        _service.SaveNotes("Buy groceries\nShip v1.1.0");
-        _service.LoadNotes().Should().Be("Buy groceries\nShip v1.1.0");
-
-        var todo = NotchProductivityService.ParseTodoInput("submit report today 5pm");
-        _service.SaveTodos([todo]);
-        var loaded = _service.LoadTodos();
+        var reminder = NotchProductivityService.ParseReminderInput("submit report today 5pm");
+        _service.SaveReminders([reminder]);
+        var loaded = _service.LoadReminders();
         loaded.Should().HaveCount(1);
         loaded[0].Text.Should().Be("submit report");
         loaded[0].DueHint.Should().Be("Today 5PM");
+    }
+
+    [Fact]
+    public void CreateShelfItem_ReadsFileMetadata()
+    {
+        string tempFile = Path.Combine(_tempDir, "sample.txt");
+        File.WriteAllText(tempFile, "hello world");
+        var item = NotchProductivityService.CreateShelfItem(tempFile);
+        item.Should().NotBeNull();
+        item!.FileName.Should().Be("sample.txt");
+        item.IsDirectory.Should().BeFalse();
     }
 
     [Fact]
@@ -73,11 +77,8 @@ public class NotchProductivityTests : IDisposable
         settings.NotchOpenOnHover.Should().BeTrue();
         settings.NotchHideInFullscreen.Should().BeTrue();
         settings.NotchIdleStyle.Should().Be("Clock");
-        settings.NotchShowMediaTab.Should().BeTrue();
-        settings.NotchShowFileShelfTab.Should().BeTrue();
-        settings.NotchShowControlsTab.Should().BeTrue();
-        settings.NotchShowNotesTab.Should().BeTrue();
-        settings.NotchShowSearchTab.Should().BeTrue();
+        settings.NotchShowCalendarTab.Should().BeTrue();
+        settings.NotchShowDropDockTab.Should().BeTrue();
     }
 
     public void Dispose()

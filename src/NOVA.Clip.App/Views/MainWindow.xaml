@@ -645,17 +645,16 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Group 1b: Dynamic Notch & Productivity Hub -->
+                                <!-- Group 1b: Dynamic Notch (Calendar & Drop Dock) -->
                                 <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
                                     <StackPanel>
-                                        <TextBlock Text="Dynamic Notch &amp; Productivity Hub" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,12" />
+                                        <TextBlock Text="Dynamic Notch (Calendar &amp; Drop Dock)" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,12" />
 
                                         <CheckBox IsChecked="{Binding NotchEnabled}" Content="Enable Dynamic Notch at top of screen" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,8" />
                                         <CheckBox IsChecked="{Binding NotchAutoCollapse}" Content="Auto-collapse into compact pill when idle" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,8" />
                                         <CheckBox IsChecked="{Binding NotchOpenOnHover}" Content="Expand Dynamic Notch on mouse hover" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,8" />
                                         <CheckBox IsChecked="{Binding NotchHideInFullscreen}" Content="Auto-hide Notch in fullscreen apps and games" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,8" />
-                                        <CheckBox IsChecked="{Binding NotchShowClockDate}" Content="Show weekday &amp; date next to Notch clock" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,8" />
-                                        <CheckBox IsChecked="{Binding QuickLaunchHotkeyEnabled}" Content="Enable Alt + Space Quick Launch &amp; Calculator shortcut" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,12" />
+                                        <CheckBox IsChecked="{Binding NotchShowClockDate}" Content="Show weekday &amp; date next to Notch clock" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,12" />
 
                                         <TextBlock Text="Idle Notch Style (when collapsed)" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4" />
                                         <ComboBox SelectedValue="{Binding NotchIdleStyle}" SelectedValuePath="Tag" Width="210" HorizontalAlignment="Left" Margin="0,0,0,12">
@@ -665,13 +664,10 @@
                                             <ComboBoxItem Content="Hidden Until Hover (OLED)" Tag="Hidden" />
                                         </ComboBox>
 
-                                        <TextBlock Text="Extra Hub Tabs in Dynamic Notch:" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,6" />
+                                        <TextBlock Text="Dynamic Notch Pages:" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,6" />
                                         <WrapPanel>
-                                            <CheckBox IsChecked="{Binding NotchShowMediaTab}" Content="Media Controls" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
-                                            <CheckBox IsChecked="{Binding NotchShowFileShelfTab}" Content="File Shelf" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
-                                            <CheckBox IsChecked="{Binding NotchShowControlsTab}" Content="Quick Controls" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
-                                            <CheckBox IsChecked="{Binding NotchShowNotesTab}" Content="Notes &amp; Todo" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
-                                            <CheckBox IsChecked="{Binding NotchShowSearchTab}" Content="Quick Search" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
+                                            <CheckBox IsChecked="{Binding NotchShowCalendarTab}" Content="Calendar &amp; Reminders" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
+                                            <CheckBox IsChecked="{Binding NotchShowDropDockTab}" Content="Drop Dock" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,14,6" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>

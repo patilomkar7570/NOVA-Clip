@@ -338,12 +338,6 @@ public partial class App : Application
 
         // 3. Paste Next (default Ctrl+Alt+V)
         _hotKeyService.Register(HotKeyAction.PasteNext, s.PasteNextHotkeyModifier, s.PasteNextHotkeyKey, _messageHwndSource.Handle);
-
-        // 4. Quick Launch in Dynamic Notch (default Alt+Space)
-        if (s.QuickLaunchHotkeyEnabled)
-        {
-            _hotKeyService.Register(HotKeyAction.QuickLaunch, "Alt", "Space", _messageHwndSource.Handle);
-        }
     }
 
     private async void OnHotKeyTriggered(object? sender, HotKeyEventArgs e)
@@ -352,14 +346,6 @@ public partial class App : Application
         {
             case HotKeyAction.ToggleFloatingPanel:
                 ToggleFloatingPanel();
-                break;
-
-            case HotKeyAction.QuickLaunch:
-                if (_floatingPanel != null)
-                {
-                    IntPtr active = _inputSimulator?.GetForegroundWindow() ?? IntPtr.Zero;
-                    _floatingPanel.ShowPanel(active, "Search");
-                }
                 break;
 
             case HotKeyAction.CopyNext:

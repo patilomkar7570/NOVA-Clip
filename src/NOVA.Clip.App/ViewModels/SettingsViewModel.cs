@@ -58,7 +58,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private double _cornerLauncherOpacity = 0.85;
 
-    // Dynamic Notch & Productivity Hub
+    // Dynamic Notch (Calendar & Drop Dock)
     [ObservableProperty]
     private bool _notchEnabled = true;
 
@@ -78,22 +78,10 @@ public partial class SettingsViewModel : ObservableObject
     private bool _notchShowClockDate;
 
     [ObservableProperty]
-    private bool _notchShowMediaTab = true;
+    private bool _notchShowCalendarTab = true;
 
     [ObservableProperty]
-    private bool _notchShowFileShelfTab = true;
-
-    [ObservableProperty]
-    private bool _notchShowControlsTab = true;
-
-    [ObservableProperty]
-    private bool _notchShowNotesTab = true;
-
-    [ObservableProperty]
-    private bool _notchShowSearchTab = true;
-
-    [ObservableProperty]
-    private bool _quickLaunchHotkeyEnabled = true;
+    private bool _notchShowDropDockTab = true;
 
     // Clipboard Monitoring
     [ObservableProperty]
@@ -190,12 +178,8 @@ public partial class SettingsViewModel : ObservableObject
         NotchHideInFullscreen = s.NotchHideInFullscreen;
         NotchIdleStyle = s.NotchIdleStyle;
         NotchShowClockDate = s.NotchShowClockDate;
-        NotchShowMediaTab = s.NotchShowMediaTab;
-        NotchShowFileShelfTab = s.NotchShowFileShelfTab;
-        NotchShowControlsTab = s.NotchShowControlsTab;
-        NotchShowNotesTab = s.NotchShowNotesTab;
-        NotchShowSearchTab = s.NotchShowSearchTab;
-        QuickLaunchHotkeyEnabled = s.QuickLaunchHotkeyEnabled;
+        NotchShowCalendarTab = s.NotchShowCalendarTab;
+        NotchShowDropDockTab = s.NotchShowDropDockTab;
 
         MonitoringEnabled = s.MonitoringEnabled;
         CaptureText = s.CaptureText;
@@ -250,12 +234,8 @@ public partial class SettingsViewModel : ObservableObject
         s.NotchHideInFullscreen = NotchHideInFullscreen;
         s.NotchIdleStyle = NotchIdleStyle;
         s.NotchShowClockDate = NotchShowClockDate;
-        s.NotchShowMediaTab = NotchShowMediaTab;
-        s.NotchShowFileShelfTab = NotchShowFileShelfTab;
-        s.NotchShowControlsTab = NotchShowControlsTab;
-        s.NotchShowNotesTab = NotchShowNotesTab;
-        s.NotchShowSearchTab = NotchShowSearchTab;
-        s.QuickLaunchHotkeyEnabled = QuickLaunchHotkeyEnabled;
+        s.NotchShowCalendarTab = NotchShowCalendarTab;
+        s.NotchShowDropDockTab = NotchShowDropDockTab;
 
         s.MonitoringEnabled = MonitoringEnabled;
         s.CaptureText = CaptureText;

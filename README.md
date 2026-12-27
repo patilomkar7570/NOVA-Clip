@@ -24,9 +24,9 @@
 
 ## ⚡ What is NOVA Clip?
 
-**NOVA Clip** is a modern, privacy-first clipboard manager and **Dynamic Notch Productivity Hub** built in C# and .NET 10 for Windows 10 and 11. It combines three flagship capabilities:
+**NOVA Clip** is a modern, privacy-first clipboard manager and **Dynamic Notch** built in C# and .NET 10 for Windows 10 and 11. It combines three flagship capabilities:
 
-1. **Collapsible Dynamic Notch & Productivity Hub** at the top center of your screen — collapses into a sleek clock/status pill when idle, expands on hover or hotkey, and includes **Clips**, **Media Controls**, **File Shelf**, **Quick Controls**, **Notes & Todo**, and **Quick Launch & Calculator**.
+1. **Collapsible Dynamic Notch** at the top center of your screen — collapses into a sleek clock pill when idle, expands on hover or hotkey, and includes **Clips**, **Calendar & Reminders**, and **Drop Dock**.
 2. **Instant 4-Slot Quick Clipboard Bar** with 1-click copy, native OLE drag-and-drop, and right-click **Send to iPhone**.
 3. **Two-Way Local Phone ⇄ PC Sync** that lets you share links, text, and files in both directions between your iPhone/Android and Windows PC over local Wi-Fi with **zero cloud servers, zero accounts, and zero telemetry**.
 
@@ -36,18 +36,15 @@ Every item stored on disk is encrypted using native **Windows DPAPI** (`CurrentU
 
 ## ✨ Key Features
 
-### 1. 🏝️ Dynamic Notch & Productivity Hub (v1.1.0)
-- **Collapsible Top-Center Notch Pill**: Sits unobtrusively at the top center of your screen showing the NOVA Clip logo, live clock, and active media dot.
-  - **Expand on Hover or Click**: Smoothly expands into the full interactive hub when hovered or toggled via <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>.
-  - **Idle Styles & OLED Mode**: Choose between *Clock & Status Pill*, *Minimal Compact Pill*, *Thin Top Line*, or *Hidden Until Hover* in **Settings → Dynamic Notch & Productivity Hub**.
+### 1. 🏝️ Dynamic Notch (Clips · Calendar · Drop Dock) (v1.1.0)
+- **Collapsible Top-Center Notch Pill**: Sits unobtrusively at the top center of your screen showing the NOVA Clip logo and live clock.
+  - **Expand on Hover or Click**: Smoothly expands when hovered or toggled via <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>.
+  - **Idle Styles & OLED Mode**: Choose between *Clock & Status Pill*, *Minimal Compact Pill*, *Thin Top Line*, or *Hidden Until Hover* in **Settings → Dynamic Notch (Calendar & Drop Dock)**.
   - **Fullscreen Auto-Hide**: Automatically hides when watching fullscreen videos or playing games.
-- **6 Built-In Hub Tabs** (individually toggleable in Settings):
+- **3 Focused Pages Inside the Notch**:
   - **📋 Clips**: 4 real-time clipboard slots (`TEXT`, `LINK`, `FILE`, `IMG`) with 1-click copy, native OLE drag-and-drop, and right-click **Send to iPhone**.
-  - **🎵 Media**: Now-playing track detection + Play/Pause, Previous, Next, and Volume/Mute controls.
-  - **📁 File Shelf**: Drag files onto the notch to hold them temporarily while switching folders/apps, then drag them right back out.
-  - **⚡ Quick Controls**: Master Volume (`-` / `Mute` / `+`), Screen Snip (`ms-screenclip:`), Downloads folder, Wi-Fi / Bluetooth settings, and 1-click Phone Sync URL copy.
-  - **📝 Notes & Todo**: Auto-saving quick scratchpad + Todo checklist with natural-language due-tag parsing (e.g. `"call mum tomorrow 6pm"`, `"pay rent friday"`).
-  - **🔍 Quick Launch & Calculator** (<kbd>Alt</kbd> + <kbd>Space</kbd>): Instant inline math evaluator (e.g. `(12 + 8) * 5`) plus fast Start Menu app and Windows tool launcher.
+  - **📅 Calendar**: Interactive month calendar + quick reminders with natural-language due parsing (e.g. `"call mum tomorrow 6pm"`, `"pay rent friday"`).
+  - **📁 Drop Dock**: Swing or drop any files onto the Notch to hold them temporarily, then drag them right back out into any folder or app.
 - **Phone Sync Pill**: Shows your phone sync URL right in the notch header for one-click access.
 
 ---
