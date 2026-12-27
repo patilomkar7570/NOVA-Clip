@@ -129,7 +129,7 @@ cd NOVA-Clip
 # 2. Build Release configuration
 dotnet build -c Release
 
-# 3. Run automated tests (44 unit tests)
+# 3. Run automated tests (54 unit tests)
 dotnet test -c Release --no-build
 
 # 4. Publish self-contained executable
@@ -143,24 +143,20 @@ dotnet publish src/NOVA.Clip.App/NOVA.Clip.App.csproj -c Release -r win-x64 --se
 
 ## 📖 How to Use NOVA Clip
 
-### 1. Using the Top Island Dock
-1. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> anytime.
-2. The sleek dock appears centered right under your webcam at the top of your screen.
-3. **To copy**: Click any of the 4 boxes. The item is loaded into your clipboard and the box turns green (`COPIED`).
-4. **To drag-and-drop**: Click and hold any slot, then drag it straight into a document, chat window, or folder.
-5. Click the logo button on the left to expand into the full management dashboard.
+### 1. Using the Dynamic Notch (Clips · Calendar · Drop Dock)
+1. Hover over the top-center **NOVA Clip** pill (or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>) to expand the Dynamic Notch.
+2. **📋 Clips**: Click any of the 4 slots to copy immediately (`COPIED` confirmation), drag-and-drop into any app, or right-click → **📱 Send to iPhone**.
+3. **📅 Calendar**: Pick any date on the month calendar and type a reminder like `"call mum tomorrow 6pm"` or `"pay rent friday"` — press **Enter** to save.
+4. **📁 Drop Dock**: Drag any file or folder onto the Notch from Explorer or your Desktop; it switches to **Drop Dock** and holds the file so you can switch windows and drag it right back out.
+5. Click the white-box logo on the left anytime to open the full NOVA Clip Dashboard.
 
-### 2. Using Phone-to-PC Sync (From iPhone / Android)
+### 2. Using Two-Way Phone ⇄ PC Sync (iPhone / Android)
 1. Make sure your phone and your Windows PC are connected to the **same Wi-Fi network**.
-2. Click the blue **📱 Phone Sync** button on the Top Island dock, or check the URL shown (e.g., `http://192.168.x.x:5892`).
-3. On your phone (Safari on iOS or Chrome on Android), open the URL:
-   ```
-   http://<YOUR-PC-IP>:5892
-   ```
-4. **Send Text / Links**: Paste any link or text in the text area and tap **Send to PC**. It immediately copies to your PC's clipboard!
-5. **Send Files**: Tap **Choose File** and tap **Upload to PC**. The file is saved directly to your PC.
+2. Click the blue **📱 Phone Sync** button in the Dynamic Notch, or open the URL shown (e.g., `http://192.168.x.x:5892`) in Safari (iOS) or Chrome (Android).
+3. **PC ➔ iPhone**: Anything you copy on your PC (or right-click → **📱 Send to iPhone**) appears in **Received from PC** with 1-tap **Copy to iPhone Clipboard** and **Open Link in Safari**.
+4. **iPhone ➔ PC**: Paste text/links or upload photos/files and tap **Send to PC Clipboard** — it immediately enters your PC's clipboard (`Ctrl+V` ready) and Slot 1 of the Notch.
 
-> **Pro Tip**: In Safari on your iPhone, tap the **Share** button → **"Add to Home Screen"**. It will appear like a native app on your phone for 1-tap clipboard sharing!
+> **Pro Tip**: In Safari on your iPhone, tap **Share** → **Add to Home Screen** to pin NOVA Clip Phone Sync like a native iOS app!
 
 ### 3. Using the Sequential Paste Queue
 1. Open the Full Dashboard and navigate to **Paste Queue**.
@@ -174,10 +170,10 @@ dotnet publish src/NOVA.Clip.App/NOVA.Clip.App.csproj -c Release -r win-x64 --se
 
 NOVA Clip stores user preferences in `%LOCALAPPDATA%\NOVA.Clip\settings.json`.
 
-- **Auto-Startup on Boot**: NOVA Clip automatically launches minimized in the background on Windows boot so Phone Sync is always ready. You can toggle this in Settings → General.
+- **Dynamic Notch Settings**: Customize auto-collapse, hover-to-expand, fullscreen auto-hide, idle pill style (*Clock*, *Minimal Pill*, *Thin Line*, or *Hidden Until Hover*), and toggle **Calendar** or **Drop Dock** pages in **Settings → Dynamic Notch (Calendar & Drop Dock)**.
+- **Auto-Startup on Boot**: NOVA Clip automatically launches minimized in the background on Windows boot so both the Dynamic Notch and Phone Sync are always ready.
 - **Theme Modes**: Supports **Light Mode** (default) and **Dark Mode** with high-contrast type badges.
 - **Excluded Processes**: Configure sensitive applications (password managers, banking apps) to never capture clipboard data.
-- **Custom Hotkeys**: Rebind all shortcuts in Settings → Activation.
 
 ---
 
@@ -187,9 +183,9 @@ NOVA Clip stores user preferences in `%LOCALAPPDATA%\NOVA.Clip\settings.json`.
 NOVA-Clip/
 ├── src/
 │   ├── NOVA.Clip.Core/            # Domain models, interfaces, configuration, enums
-│   ├── NOVA.Clip.Infrastructure/  # Win32 APIs, SQLite (WAL), DPAPI, Network Sync Server
+│   ├── NOVA.Clip.Infrastructure/  # Win32 APIs, SQLite (WAL), DPAPI, Phone Sync, Notch Services
 │   ├── NOVA.Clip.App/             # WPF Views, MVVM CommunityToolkit ViewModels, Themes
-│   └── NOVA.Clip.Tests/           # Comprehensive xUnit test suite (44 tests)
+│   └── NOVA.Clip.Tests/           # Comprehensive xUnit test suite (54 tests)
 ├── installer/                     # Inno Setup 6 compilation script (NovaClip.iss)
 ├── assets/                        # Icons, logos, installer graphics, and third-party licenses
 │   └── licenses/                  # Detailed MIT & third-party notices (PixelPerch attribution)
@@ -207,7 +203,7 @@ NOVA Clip comes with a comprehensive automated test suite (**54 tests**) coverin
 - Clipboard service ingestion & duplicate suppression
 - Sequential paste queue advancement & fallback logic
 - Two-way Phone Sync payload deserialization & file safety
-- Dynamic Notch Todo natural-language parsing, expression calculator, and persistence
+- Dynamic Notch Calendar natural-language reminder parsing, Drop Dock metadata, and Settings defaults
 
 Run tests with:
 ```powershell
@@ -220,7 +216,7 @@ dotnet test -c Release
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for full details.
 
-Dynamic Notch interaction patterns and productivity hub features in v1.1.0 are adapted for C# / WPF from [PixelPerch](https://github.com/Rover1218/PixelPerch) (Copyright © 2026 Rover1218, MIT License). Detailed third-party licenses and attributions are included in [`assets/licenses/PIXELPERCH-LICENSE.txt`](assets/licenses/PIXELPERCH-LICENSE.txt) and [`assets/licenses/THIRD-PARTY-NOTICES.md`](assets/licenses/THIRD-PARTY-NOTICES.md).
+Dynamic Notch (Calendar & Drop Dock) interaction patterns in v1.1.0 are adapted for C# / WPF from [PixelPerch](https://github.com/Rover1218/PixelPerch) (Copyright © 2026 Rover1218, MIT License). Detailed third-party licenses and attributions are included in [`assets/licenses/PIXELPERCH-LICENSE.txt`](assets/licenses/PIXELPERCH-LICENSE.txt) and [`assets/licenses/THIRD-PARTY-NOTICES.md`](assets/licenses/THIRD-PARTY-NOTICES.md).
 
 ---
 
