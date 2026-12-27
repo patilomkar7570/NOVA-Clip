@@ -15,7 +15,8 @@
   <img src="https://img.shields.io/badge/Architecture-WPF%20%2B%20MVVM-239120?style=flat" alt="WPF" />
   <img src="https://img.shields.io/badge/Security-Windows%20DPAPI%20Encrypted-critical?style=flat" alt="DPAPI" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20%2F%20Zero%20Cloud-success?style=flat" alt="Offline" />
-  <img src="https://img.shields.io/badge/Tests-44%20Passing-brightgreen?style=flat" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-54%20Passing-brightgreen?style=flat" alt="Tests" />
+  <img src="https://img.shields.io/badge/Version-1.1.0-blue?style=flat" alt="Version" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat" alt="License" />
 </p>
 
@@ -23,10 +24,11 @@
 
 ## ⚡ What is NOVA Clip?
 
-**NOVA Clip** is a modern, privacy-first clipboard manager built in C# and .NET 10 for Windows 10 and 11. It reimagines clipboard productivity with two flagship capabilities:
+**NOVA Clip** is a modern, privacy-first clipboard manager and **Dynamic Notch Productivity Hub** built in C# and .NET 10 for Windows 10 and 11. It combines three flagship capabilities:
 
-1. **A Floating Top Island Dock** positioned horizontally at the top center of your screen with instant 1-click copy and native drag-and-drop.
-2. **Instant Local Phone-to-PC Sync** that allows you to copy links, text, and files from your iPhone, Android, or tablet directly into your PC's clipboard over your local Wi-Fi with **zero cloud servers, zero accounts, and zero telemetry**.
+1. **Collapsible Dynamic Notch & Productivity Hub** at the top center of your screen — collapses into a sleek clock/status pill when idle, expands on hover or hotkey, and includes **Clips**, **Media Controls**, **File Shelf**, **Quick Controls**, **Notes & Todo**, and **Quick Launch & Calculator**.
+2. **Instant 4-Slot Quick Clipboard Bar** with 1-click copy, native OLE drag-and-drop, and right-click **Send to iPhone**.
+3. **Two-Way Local Phone ⇄ PC Sync** that lets you share links, text, and files in both directions between your iPhone/Android and Windows PC over local Wi-Fi with **zero cloud servers, zero accounts, and zero telemetry**.
 
 Every item stored on disk is encrypted using native **Windows DPAPI** (`CurrentUser` scope) inside a high-speed SQLite database running in WAL mode.
 
@@ -34,17 +36,19 @@ Every item stored on disk is encrypted using native **Windows DPAPI** (`CurrentU
 
 ## ✨ Key Features
 
-### 1. 🏝️ Floating Top Island Dock (Quick Access Bar)
-- **Top-Center Minimalist Dock**: Floats right below your webcam/top screen edge covering ~40% width. Kept intentionally sleek, horizontal, and distraction-free.
-- **4 Real-Time Clip Slots**: Each slot dynamically shows your most recent copied items with color-coded type badges:
-  - 📝 **TEXT** (Blue)
-  - 🔗 **LINK** (Cyan)
-  - 📁 **FILE** (Emerald Green)
-  - 🖼️ **IMG** (Purple)
-- **1-Click Copy**: Click any slot to immediately load it back into your system clipboard (shows green `COPIED` confirmation).
-- **Native OLE Drag-and-Drop**: Drag directly from any island slot into Word, Notepad, VS Code, Discord, browsers, or Windows File Explorer.
-- **Global Hotkey**: Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> anywhere in Windows to toggle the island in/out of view.
-- **Phone Sync Pill**: Shows your phone sync URL right in the dock for one-click access.
+### 1. 🏝️ Dynamic Notch & Productivity Hub (v1.1.0)
+- **Collapsible Top-Center Notch Pill**: Sits unobtrusively at the top center of your screen showing the NOVA Clip logo, live clock, and active media dot.
+  - **Expand on Hover or Click**: Smoothly expands into the full interactive hub when hovered or toggled via <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>.
+  - **Idle Styles & OLED Mode**: Choose between *Clock & Status Pill*, *Minimal Compact Pill*, *Thin Top Line*, or *Hidden Until Hover* in **Settings → Dynamic Notch & Productivity Hub**.
+  - **Fullscreen Auto-Hide**: Automatically hides when watching fullscreen videos or playing games.
+- **6 Built-In Hub Tabs** (individually toggleable in Settings):
+  - **📋 Clips**: 4 real-time clipboard slots (`TEXT`, `LINK`, `FILE`, `IMG`) with 1-click copy, native OLE drag-and-drop, and right-click **Send to iPhone**.
+  - **🎵 Media**: Now-playing track detection + Play/Pause, Previous, Next, and Volume/Mute controls.
+  - **📁 File Shelf**: Drag files onto the notch to hold them temporarily while switching folders/apps, then drag them right back out.
+  - **⚡ Quick Controls**: Master Volume (`-` / `Mute` / `+`), Screen Snip (`ms-screenclip:`), Downloads folder, Wi-Fi / Bluetooth settings, and 1-click Phone Sync URL copy.
+  - **📝 Notes & Todo**: Auto-saving quick scratchpad + Todo checklist with natural-language due-tag parsing (e.g. `"call mum tomorrow 6pm"`, `"pay rent friday"`).
+  - **🔍 Quick Launch & Calculator** (<kbd>Alt</kbd> + <kbd>Space</kbd>): Instant inline math evaluator (e.g. `(12 + 8) * 5`) plus fast Start Menu app and Windows tool launcher.
+- **Phone Sync Pill**: Shows your phone sync URL right in the notch header for one-click access.
 
 ---
 
@@ -190,7 +194,8 @@ NOVA-Clip/
 │   ├── NOVA.Clip.App/             # WPF Views, MVVM CommunityToolkit ViewModels, Themes
 │   └── NOVA.Clip.Tests/           # Comprehensive xUnit test suite (44 tests)
 ├── installer/                     # Inno Setup 6 compilation script (NovaClip.iss)
-├── assets/                        # Icons, application logos, and installer graphics
+├── assets/                        # Icons, logos, installer graphics, and third-party licenses
+│   └── licenses/                  # Detailed MIT & third-party notices (PixelPerch attribution)
 ├── scripts/                       # Automated build, publish, and packaging scripts
 └── dist/                          # Packaged installer and portable ZIP releases
 ```
@@ -199,12 +204,13 @@ NOVA-Clip/
 
 ## 🧪 Test Suite
 
-NOVA Clip comes with a comprehensive automated test suite covering:
+NOVA Clip comes with a comprehensive automated test suite (**54 tests**) covering:
 - DPAPI encryption roundtrip & payload integrity
 - Heuristic privacy filter (credit cards Luhn verification, API keys, password manager checks)
 - Clipboard service ingestion & duplicate suppression
 - Sequential paste queue advancement & fallback logic
-- Phone sync payload deserialization & file safety
+- Two-way Phone Sync payload deserialization & file safety
+- Dynamic Notch Todo natural-language parsing, expression calculator, and persistence
 
 Run tests with:
 ```powershell
@@ -213,9 +219,11 @@ dotnet test -c Release
 
 ---
 
-## 📄 License
+## 📄 License & Third-Party Notices
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for full details.
+
+Dynamic Notch interaction patterns and productivity hub features in v1.1.0 are adapted for C# / WPF from [PixelPerch](https://github.com/Rover1218/PixelPerch) (Copyright © 2026 Rover1218, MIT License). Detailed third-party licenses and attributions are included in [`assets/licenses/PIXELPERCH-LICENSE.txt`](assets/licenses/PIXELPERCH-LICENSE.txt) and [`assets/licenses/THIRD-PARTY-NOTICES.md`](assets/licenses/THIRD-PARTY-NOTICES.md).
 
 ---
 

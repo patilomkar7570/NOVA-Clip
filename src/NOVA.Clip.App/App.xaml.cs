@@ -11,6 +11,7 @@ using NOVA.Clip.Core.Models;
 using NOVA.Clip.Infrastructure.Clipboard;
 using NOVA.Clip.Infrastructure.Configuration;
 using NOVA.Clip.Infrastructure.Database;
+using NOVA.Clip.Infrastructure.Notch;
 using NOVA.Clip.Infrastructure.Security;
 using NOVA.Clip.Infrastructure.Storage;
 using NOVA.Clip.Infrastructure.Windows;
@@ -171,18 +172,30 @@ public partial class App : Application
         _mainWindow = new MainWindow(mainVm, _settingsService, _trayIconService);
 
         var floatingVm = ServiceProvider.GetRequiredService<FloatingPanelViewModel>();
-        _floatingPanel = new FloatingPanelWindow(floatingVm, _settingsService.Settings);
+        _floatingPanel = new FloatingPanelWindow(
+            floatingVm,
+            _settingsService.Settings,
+            ServiceProvider.GetRequiredService<SystemControlsService>());
 
         mainVm.RequestOpenFloatingPanel += () => ToggleFloatingPanel();
 
         // 7. Register Global Hotkeys
         RegisterHotkeys();
 
-        // 8. Screen Corner Launcher (if enabled)
+        // 8. Screen Corner Launcher & Dynamic Notch live settings
         UpdateCornerLauncher();
-        _settingsService.SettingsChanged += (s, settings) => UpdateCornerLauncher();
+        _settingsService.SettingsChanged += (s, settings) =>
+        {
+            UpdateCornerLauncher();
+            _floatingPanel?.ApplySettingsLive();
+        };
 
         // 9. Startup Window display
+        if (_settingsService.Settings.NotchEnabled)
+        {
+            _floatingPanel.Show();
+        }
+
         bool startMinimized = e.Args.Contains("--minimized") || _settingsService.Settings.LaunchFloatingPanelAtStartup;
         if (_settingsService.Settings.LaunchFloatingPanelAtStartup)
         {
@@ -216,6 +229,8 @@ public partial class App : Application
         services.AddSingleton<IInputSimulator, WindowsInputSimulator>();
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IPhoneSyncServer, PhoneSyncServer>();
+        services.AddSingleton<NotchProductivityService>();
+        services.AddSingleton<SystemControlsService>();
 
         // App Services
         services.AddSingleton<SingleInstanceService>();
@@ -240,7 +255,10 @@ public partial class App : Application
             () => ShowMainWindow(),
             card => _ = sp.GetRequiredService<PasteQueueViewModel>().AddItemToQueueAsync(card.Model),
             () => { ShowMainWindow(); sp.GetRequiredService<MainViewModel>().Navigate("Settings"); },
-            sp.GetService<IPhoneSyncServer>()));
+            sp.GetService<IPhoneSyncServer>(),
+            sp.GetRequiredService<ISettingsService>().Settings,
+            sp.GetRequiredService<NotchProductivityService>(),
+            sp.GetRequiredService<SystemControlsService>()));
 
         services.AddSingleton<MainViewModel>();
     }
@@ -320,6 +338,12 @@ public partial class App : Application
 
         // 3. Paste Next (default Ctrl+Alt+V)
         _hotKeyService.Register(HotKeyAction.PasteNext, s.PasteNextHotkeyModifier, s.PasteNextHotkeyKey, _messageHwndSource.Handle);
+
+        // 4. Quick Launch in Dynamic Notch (default Alt+Space)
+        if (s.QuickLaunchHotkeyEnabled)
+        {
+            _hotKeyService.Register(HotKeyAction.QuickLaunch, "Alt", "Space", _messageHwndSource.Handle);
+        }
     }
 
     private async void OnHotKeyTriggered(object? sender, HotKeyEventArgs e)
@@ -328,6 +352,14 @@ public partial class App : Application
         {
             case HotKeyAction.ToggleFloatingPanel:
                 ToggleFloatingPanel();
+                break;
+
+            case HotKeyAction.QuickLaunch:
+                if (_floatingPanel != null)
+                {
+                    IntPtr active = _inputSimulator?.GetForegroundWindow() ?? IntPtr.Zero;
+                    _floatingPanel.ShowPanel(active, "Search");
+                }
                 break;
 
             case HotKeyAction.CopyNext:

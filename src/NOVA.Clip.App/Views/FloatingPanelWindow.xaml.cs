@@ -2,14 +2,15 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using NOVA.Clip.App.ViewModels;
 using NOVA.Clip.Core.Configuration;
 using NOVA.Clip.Core.Interfaces;
 using NOVA.Clip.Core.Models;
+using NOVA.Clip.Infrastructure.Windows;
 
 namespace NOVA.Clip.App.Views;
 
@@ -17,22 +18,74 @@ public partial class FloatingPanelWindow : Window
 {
     private readonly FloatingPanelViewModel _viewModel;
     private readonly AppSettings _settings;
-    private IntPtr _targetWindowHwnd = IntPtr.Zero;
+    private readonly SystemControlsService _systemControls;
+    private readonly DispatcherTimer _clockTimer;
+    private readonly DispatcherTimer _collapseTimer;
 
+    private IntPtr _targetWindowHwnd = IntPtr.Zero;
     private Point _dragStartPoint;
     private ItemCardViewModel? _draggedCard;
+    private NotchShelfItem? _draggedShelfItem;
     private bool _hasDragged;
 
-    public FloatingPanelWindow(FloatingPanelViewModel viewModel, AppSettings settings)
+    public FloatingPanelWindow(
+        FloatingPanelViewModel viewModel,
+        AppSettings settings,
+        SystemControlsService? systemControls = null)
     {
         _viewModel = viewModel;
         _settings = settings;
+        _systemControls = systemControls ?? new SystemControlsService();
         DataContext = _viewModel;
         InitializeComponent();
 
-        _viewModel.CloseRequested += () => Hide();
+        _viewModel.CloseRequested += () =>
+        {
+            if (_settings.NotchAutoCollapse)
+            {
+                CollapseNotch();
+            }
+            else
+            {
+                Hide();
+            }
+        };
 
-        Loaded += (s, e) => RestoreWindowPosition();
+        _viewModel.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(FloatingPanelViewModel.IsExpanded) ||
+                e.PropertyName == nameof(FloatingPanelViewModel.ActiveTab))
+            {
+                Dispatcher.InvokeAsync(RestoreWindowPosition);
+            }
+        };
+
+        _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (s, e) =>
+        {
+            _viewModel.RefreshDynamicState();
+            UpdateIdleAndFullscreenState();
+        };
+        _clockTimer.Start();
+
+        _collapseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+        _collapseTimer.Tick += (s, e) =>
+        {
+            _collapseTimer.Stop();
+            if (_settings.NotchAutoCollapse && !IsMouseOver && !IsKeyboardFocusWithin)
+            {
+                CollapseNotch();
+            }
+        };
+
+        Loaded += (s, e) =>
+        {
+            _viewModel.IsExpanded = !_settings.NotchAutoCollapse;
+            _viewModel.RefreshDynamicState();
+            RestoreWindowPosition();
+            _ = _viewModel.LoadItemsAsync();
+        };
+
         Closing += (s, e) =>
         {
             e.Cancel = true;
@@ -40,41 +93,225 @@ public partial class FloatingPanelWindow : Window
         };
     }
 
-    public void ShowPanel(IntPtr previousForegroundHwnd)
+    public void ShowPanel(IntPtr previousForegroundHwnd, string? initialTab = null)
     {
         _targetWindowHwnd = previousForegroundHwnd;
+        if (!string.IsNullOrWhiteSpace(initialTab))
+        {
+            _viewModel.SelectTab(initialTab);
+        }
 
-        RestoreWindowPosition();
+        ExpandNotch();
         Show();
         Activate();
-
         _ = _viewModel.LoadItemsAsync();
+
+        if (initialTab == "Search")
+        {
+            Dispatcher.InvokeAsync(() => QuickSearchBox.Focus(), DispatcherPriority.Input);
+        }
+    }
+
+    public void ApplySettingsLive()
+    {
+        _viewModel.RefreshDynamicState();
+        if (!_settings.NotchEnabled)
+        {
+            Hide();
+            return;
+        }
+
+        if (!_settings.NotchAutoCollapse)
+        {
+            _viewModel.IsExpanded = true;
+        }
+
+        UpdateIdleAndFullscreenState();
+        RestoreWindowPosition();
+        if (!IsVisible) Show();
+    }
+
+    private void ExpandNotch()
+    {
+        _collapseTimer.Stop();
+        _viewModel.RefreshDynamicState();
+        _viewModel.IsExpanded = true;
+        RestoreWindowPosition();
+    }
+
+    private void CollapseNotch()
+    {
+        _collapseTimer.Stop();
+        _viewModel.IsExpanded = false;
+        RestoreWindowPosition();
+    }
+
+    private void UpdateIdleAndFullscreenState()
+    {
+        if (!_settings.NotchEnabled)
+        {
+            if (IsVisible) Hide();
+            return;
+        }
+
+        if (_settings.NotchHideInFullscreen && !_viewModel.IsExpanded)
+        {
+            IntPtr ownHwnd = new WindowInteropHelper(this).Handle;
+            if (_systemControls.IsForegroundFullscreen(ownHwnd))
+            {
+                Opacity = 0.0;
+                return;
+            }
+        }
+
+        if (!_viewModel.IsExpanded)
+        {
+            switch (_settings.NotchIdleStyle)
+            {
+                case "Hidden":
+                    Opacity = 0.02; // Invisible until hovered
+                    CollapsedPillContent.Visibility = Visibility.Collapsed;
+                    CollapsedPillBorder.Width = 180;
+                    CollapsedPillBorder.Height = 14;
+                    break;
+                case "ThinLine":
+                    Opacity = _settings.FloatingPanelOpacity;
+                    CollapsedPillContent.Visibility = Visibility.Collapsed;
+                    CollapsedPillBorder.Width = 120;
+                    CollapsedPillBorder.Height = 7;
+                    break;
+                case "MinimalPill":
+                    Opacity = _settings.FloatingPanelOpacity;
+                    CollapsedPillContent.Visibility = Visibility.Visible;
+                    CollapsedPillBorder.Width = double.NaN;
+                    CollapsedPillBorder.Height = 28;
+                    break;
+                default: // "Clock"
+                    Opacity = _settings.FloatingPanelOpacity;
+                    CollapsedPillContent.Visibility = Visibility.Visible;
+                    CollapsedPillBorder.Width = double.NaN;
+                    CollapsedPillBorder.Height = double.NaN;
+                    break;
+            }
+        }
+        else
+        {
+            Opacity = _settings.FloatingPanelOpacity;
+        }
     }
 
     private void RestoreWindowPosition()
     {
         var workArea = SystemParameters.WorkArea;
+        double targetWidth = _viewModel.IsExpanded
+            ? Math.Round(Math.Clamp(workArea.Width * 0.44, 680, 940))
+            : 280;
 
-        // Cover ~40% of the screen width, centered horizontally
-        double targetWidth = Math.Round(Math.Clamp(workArea.Width * 0.40, 640, 940));
         Width = targetWidth;
-        Height = 68;
-        Opacity = 0.98;
-
-        // Position directly at the top center, right below the camera notch
+        Opacity = _settings.FloatingPanelOpacity;
         Left = workArea.Left + (workArea.Width - Width) / 2.0;
-        Top = workArea.Top + 8;
+        Top = workArea.Top + 6;
+    }
+
+    private void Window_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _collapseTimer.Stop();
+        if (!_viewModel.IsExpanded && _settings.NotchOpenOnHover)
+        {
+            ExpandNotch();
+        }
+    }
+
+    private void Window_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (_viewModel.IsExpanded && _settings.NotchAutoCollapse)
+        {
+            _collapseTimer.Start();
+        }
+    }
+
+    private void CollapsedPill_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        ExpandNotch();
+        Activate();
     }
 
     private void Island_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.LeftButton == MouseButtonState.Pressed && e.OriginalSource is not Button && e.OriginalSource is not System.Windows.Shapes.Path)
+        if (e.LeftButton == MouseButtonState.Pressed &&
+            e.OriginalSource is not Button &&
+            e.OriginalSource is not System.Windows.Shapes.Path &&
+            e.OriginalSource is not TextBox)
         {
             try
             {
                 DragMove();
             }
             catch { }
+        }
+    }
+
+    private void Window_DragEnter(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            e.Effects = DragDropEffects.Copy;
+            if (!_viewModel.IsExpanded) ExpandNotch();
+            if (_settings.NotchShowFileShelfTab)
+            {
+                _viewModel.SelectTab("Shelf");
+            }
+        }
+        else
+        {
+            e.Effects = DragDropEffects.None;
+        }
+    }
+
+    private void Window_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
+            {
+                _viewModel.AddShelfFiles(files);
+                if (_settings.NotchShowFileShelfTab)
+                {
+                    _viewModel.SelectTab("Shelf");
+                }
+            }
+        }
+    }
+
+    private void ShelfItem_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed)
+        {
+            _dragStartPoint = e.GetPosition(null);
+            _draggedShelfItem = (sender as FrameworkElement)?.DataContext as NotchShelfItem;
+            _hasDragged = false;
+        }
+    }
+
+    private void ShelfItem_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed && _draggedShelfItem != null && !_hasDragged)
+        {
+            Point currentPoint = e.GetPosition(null);
+            Vector diff = _dragStartPoint - currentPoint;
+            if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
+            {
+                _hasDragged = true;
+                var dataObj = new DataObject();
+                var files = new System.Collections.Specialized.StringCollection { _draggedShelfItem.FilePath };
+                dataObj.SetFileDropList(files);
+                if (sender is DependencyObject dragSource)
+                {
+                    DragDrop.DoDragDrop(dragSource, dataObj, DragDropEffects.Copy);
+                }
+            }
         }
     }
 
@@ -106,7 +343,7 @@ public partial class FloatingPanelWindow : Window
                 var payload = await clipboardService.GetPayloadAsync(_draggedCard.Model);
                 if (payload == null) return;
 
-                var dataObj = new System.Windows.DataObject();
+                var dataObj = new DataObject();
 
                 switch (_draggedCard.Type)
                 {
@@ -155,43 +392,57 @@ public partial class FloatingPanelWindow : Window
         }
     }
 
+    private void TodoInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _viewModel.AddTodo();
+            e.Handled = true;
+        }
+    }
+
+    private void QuickSearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _viewModel.QuickSearchResults.Count > 0)
+        {
+            _viewModel.ExecuteQuickLaunch(_viewModel.QuickSearchResults[0]);
+            e.Handled = true;
+        }
+    }
+
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        if (_settings.NotchAutoCollapse)
+        {
+            CollapseNotch();
+        }
+        else
+        {
+            Hide();
+        }
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)
         {
-            Hide();
-            e.Handled = true;
-            return;
-        }
-
-        // Quick numeric slot triggers: 1, 2, 3, 4
-        int slotIndex = e.Key switch
-        {
-            Key.D1 or Key.NumPad1 => 0,
-            Key.D2 or Key.NumPad2 => 1,
-            Key.D3 or Key.NumPad3 => 2,
-            Key.D4 or Key.NumPad4 => 3,
-            _ => -1
-        };
-
-        if (slotIndex >= 0 && slotIndex < _viewModel.RecentSlots.Count)
-        {
-            var card = _viewModel.RecentSlots[slotIndex];
-            if (!card.IsEmptySlot)
+            if (_settings.NotchAutoCollapse)
             {
-                _ = _viewModel.SlotClickedAsync(card);
-                e.Handled = true;
+                CollapseNotch();
             }
+            else
+            {
+                Hide();
+            }
+            e.Handled = true;
         }
     }
 
     private void Window_Deactivated(object sender, EventArgs e)
     {
-        Hide();
+        if (_settings.NotchAutoCollapse && _viewModel.IsExpanded && !IsMouseOver)
+        {
+            CollapseNotch();
+        }
     }
 }

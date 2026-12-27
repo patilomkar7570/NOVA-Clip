@@ -1,45 +1,30 @@
-# NOVA Clip v1.0.0 — Production-Grade Windows Clipboard Manager
+# NOVA Clip v1.1.0 — Dynamic Notch & Productivity Hub
 
-Welcome to the first official release of **NOVA Clip**! 🚀
+Release **v1.1.0** transforms NOVA Clip's Top Island into a full **Collapsible Dynamic Notch & Productivity Hub** (adapted for .NET 10 / WPF with NOVA Clip branding from PixelPerch under the MIT License), while preserving Two-Way Phone Sync, DPAPI encryption, and Light Mode defaults.
 
-NOVA Clip is a modern, privacy-first Windows desktop clipboard manager built with **.NET 10 LTS and WPF**. It redefines clipboard productivity with two flagship capabilities: a sleek **Floating Top Island Dock** and instant **Phone-to-PC Local Sync** over your local Wi-Fi.
+## What Changed in v1.1.0
 
----
+### 1. Collapsible Dynamic Notch Pill
+- Collapses into a sleek top-center pill showing the white-box black **NOVA Clip** logo, live clock, and active media indicator.
+- Smoothly expands on mouse hover or `Ctrl + Shift + Space` and auto-collapses when leaving (paused while typing or dragging).
+- **Idle Display Modes**: *Clock & Status Pill*, *Minimal Compact Pill*, *Thin Top Line*, or *Hidden Until Hover (OLED)*.
+- **Fullscreen Auto-Hide**: Automatically hides when fullscreen games or videos are active.
 
-## 🌟 What's New in v1.0.0
+### 2. Multi-Tab Productivity Hub Inside the Notch
+- **📋 Clips**: 4-slot real-time clipboard bar, OLE drag-and-drop, and right-click **Send to iPhone**.
+- **🎵 Media**: Active media title detection + Play/Pause, Previous, Next, and Volume/Mute controls.
+- **📁 File Shelf**: Drag files onto the Notch to hold them temporarily and drag them back out into any app or Explorer window.
+- **⚡ Quick Controls**: Master Volume (`-` / `Mute` / `+`), Screen Snip, Downloads, Wi-Fi / Bluetooth settings, and Phone Sync URL copy.
+- **📝 Notes & Todo**: Auto-saving scratchpad + Todo checklist with natural-language due-tag parsing (e.g. `"call mum tomorrow 6pm"`).
+- **🔍 Quick Launch & Calculator (`Alt + Space`)**: Instant inline arithmetic evaluator (`(12 + 8) * 5`) plus Start Menu app & Windows tool launcher.
 
-### 🏝️ Floating Top Island Dock
-- **Top-Center Minimalist Bar**: Floats centered directly at the top of your screen (~40% width) just below your webcam.
-- **4 Real-Time Clip Slots**: Displays color-coded badges for **TEXT**, **LINK**, **FILE**, and **IMG** with immediate type detection.
-- **1-Click Copy**: Click any slot to copy directly back into your Windows clipboard with visual confirmation.
-- **Native OLE Drag-and-Drop**: Drag text, links, images, or files directly into any application or Windows File Explorer.
-- **Global Hotkey**: Press `Ctrl + Shift + Space` anywhere in Windows to toggle the island in/out of view.
+### 3. Settings Integration & Branding
+- Added a dedicated **Dynamic Notch & Productivity Hub** section in **Settings** to toggle auto-collapse, hover-open, fullscreen hide, idle style, `Alt + Space` shortcut, and individual hub tabs.
+- Updated **About NOVA Clip** to **Version 1.1.0**.
 
-### 📱 Phone-to-PC Local Sync (Cross-Device Clipboard)
-- **Zero Cloud & Zero Internet**: Runs an embedded lightweight HTTP server directly on your PC over local Wi-Fi.
-- **Works on Any Mobile Browser**: Open the local IP in Safari (iOS) or Chrome (Android) — no mobile app needed!
-- **Instant System Injection**: Pasting on your phone sends the content straight into your Windows clipboard (`Ctrl+V` ready) and places it into Slot 1 of your Top Island dock.
-- **File Uploads**: Transfer photos, documents, and files directly to your PC.
+### 4. Detailed Licenses & Attribution
+- Added `assets/licenses/PIXELPERCH-LICENSE.txt` and `assets/licenses/THIRD-PARTY-NOTICES.md` with full MIT license text and attribution for [Rover1218/PixelPerch](https://github.com/Rover1218/PixelPerch).
+- Updated root `LICENSE` with third-party attribution details.
 
-### 🛡️ Privacy & Security
-- **Encrypted at Rest**: All payload data is protected using **Windows DPAPI** (`CurrentUser` scope) and local SQLite in WAL mode.
-- **Smart Filter Heuristics**: Automatically detects and ignores credit cards (Luhn algorithm), OTP/2FA codes, API keys, and sensitive data.
-- **Process Protection**: Automatically skips capture from password managers (1Password, Bitwarden, KeePass, etc.).
-
-### ⚙️ System Integration
-- **Auto-Startup on Boot**: Runs silently in the background on Windows startup with zero configuration.
-- **Clean Theme**: Default light mode theme with white logo styling.
-- **Sequential Paste Queue**: Multi-item sequential copying (`Ctrl + Alt + C`) and pasting (`Ctrl + Alt + V`).
-
----
-
-## 📦 Downloads
-
-| File | Description | Checksum / Details |
-| :--- | :--- | :--- |
-| **[NOVA-Clip-Setup.exe](https://github.com/patilomkar7570/NOVA-Clip/releases/download/v1.0.0/NOVA-Clip-Setup.exe)** | Standard Windows Installer | Recommended for all Windows 10/11 users |
-| **[NOVA-Clip-Portable.zip](https://github.com/patilomkar7570/NOVA-Clip/releases/download/v1.0.0/NOVA-Clip-Portable.zip)** | Self-Contained Portable Edition | Zero install required, unzip and run |
-
----
-
-*Sha-256 integrity hashes and automated release binaries packaged directly from tested builds.*
+### 5. Automated Tests
+- Added `NotchProductivityTests` (54/54 total unit tests passing).

@@ -21,10 +21,24 @@ public class AppSettings
     // Activation
     public string GlobalHotkeyModifier { get; set; } = "Ctrl+Shift";
     public string GlobalHotkeyKey { get; set; } = "Space";
+    public bool QuickLaunchHotkeyEnabled { get; set; } = true;
     public bool CornerLauncherEnabled { get; set; } = false;
     public string CornerLauncherPosition { get; set; } = "BottomRight"; // "TopLeft", "TopRight", "BottomLeft", "BottomRight"
     public double CornerLauncherSize { get; set; } = 42;
     public double CornerLauncherOpacity { get; set; } = 0.85;
+
+    // Dynamic Notch & Productivity Hub
+    public bool NotchEnabled { get; set; } = true;
+    public bool NotchAutoCollapse { get; set; } = true;
+    public bool NotchOpenOnHover { get; set; } = true;
+    public bool NotchHideInFullscreen { get; set; } = true;
+    public string NotchIdleStyle { get; set; } = "Clock"; // "Clock", "MinimalPill", "ThinLine", "Hidden"
+    public bool NotchShowClockDate { get; set; } = false;
+    public bool NotchShowMediaTab { get; set; } = true;
+    public bool NotchShowFileShelfTab { get; set; } = true;
+    public bool NotchShowControlsTab { get; set; } = true;
+    public bool NotchShowNotesTab { get; set; } = true;
+    public bool NotchShowSearchTab { get; set; } = true;
 
     // Clipboard Monitoring
     public bool MonitoringEnabled { get; set; } = true;
@@ -62,6 +76,6 @@ public class AppSettings
 
     // Static metadata
     public const string ApplicationName = "NOVA Clip";
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
     public const string Tagline = "Everything you copy. Always within reach.";
 }

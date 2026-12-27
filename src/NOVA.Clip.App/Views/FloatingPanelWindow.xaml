@@ -2,270 +2,697 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:NOVA.Clip.App.ViewModels"
-        Title="NOVA Clip - Top Island"
+        Title="NOVA Clip - Dynamic Notch"
         Icon="pack://application:,,,/Resources/app.ico"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
-        Height="68"
-        MaxHeight="70"
+        SizeToContent="Height"
         WindowStartupLocation="Manual"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        Drop="Window_Drop"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave"
         KeyDown="Window_KeyDown"
         Deactivated="Window_Deactivated">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
-    </Window.Resources>
-
-    <!-- Top Screen Dynamic Island Capsule -->
-    <Border Background="#121316"
-            BorderBrush="#2C2F3A"
-            BorderThickness="1"
-            CornerRadius="16"
-            Padding="6,4"
-            MouseLeftButtonDown="Island_MouseLeftButtonDown">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="24" Direction="270" ShadowDepth="4" Opacity="0.6" Color="#000000" />
-        </Border.Effect>
-
-        <Grid VerticalAlignment="Center">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />  <!-- Brand Logo Pill -->
-                <ColumnDefinition Width="Auto" />  <!-- Phone Sync Pill Button -->
-                <ColumnDefinition Width="*" />     <!-- 4 Boxes -->
-                <ColumnDefinition Width="Auto" />  <!-- Action Buttons -->
-            </Grid.ColumnDefinitions>
-
-            <!-- 1. Left Brand Squircle -->
-            <Button Grid.Column="0"
-                    Command="{Binding OpenFullAppCommand}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Padding="0"
-                    Margin="4,0,6,0"
-                    Cursor="Hand"
-                    ToolTip="NOVA Clip Island (Click to open full dashboard)">
-                <Border Width="28" Height="28" CornerRadius="8" Background="#FFFFFF">
-                    <Image Source="pack://application:,,,/Resources/logo.png"
-                           Width="18" Height="18"
-                           Stretch="Uniform"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality" />
-                </Border>
-            </Button>
-
-            <!-- 2. Phone Sync Pill -->
-            <Button Grid.Column="1"
-                    Command="{Binding OpenPhoneSyncCommand}"
-                    Background="#1E293B"
-                    BorderBrush="#334155"
-                    BorderThickness="1"
-                    Padding="6,3"
-                    Margin="0,0,6,0"
-                    Cursor="Hand"
-                    ToolTip="{Binding PhoneSyncHint}">
-                <Button.Template>
+        <Style x:Key="NotchTabButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="TabPill" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabPill" Property="Background" Value="#1E293B" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NotchActionBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#1E293B" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="📱" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Phone Sync" FontSize="10" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
-                            </StackPanel>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#2563EB" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#3B82F6" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
-                </Button.Template>
-            </Button>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
 
-            <!-- 3. Center: The 4 Boxes -->
-            <ItemsControl Grid.Column="2" ItemsSource="{Binding RecentSlots}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="1" Columns="4" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:ItemCardViewModel}">
-                        <!-- Box Container -->
-                        <Border x:Name="BoxBorder"
-                                CornerRadius="10"
-                                Background="#1A1C23"
-                                BorderBrush="#2C2F3C"
-                                BorderThickness="1"
-                                Margin="3,0"
-                                Padding="8,4"
-                                Height="56"
-                                Cursor="Hand"
-                                ToolTip="{Binding Title}"
-                                PreviewMouseDown="Slot_PreviewMouseDown"
-                                PreviewMouseMove="Slot_PreviewMouseMove"
-                                MouseLeftButtonUp="Slot_MouseLeftButtonUp">
-                            <Border.ContextMenu>
-                                <ContextMenu Background="#1E293B" BorderBrush="#334155" Foreground="White">
-                                    <MenuItem Header="📱 Send to iPhone" Command="{Binding SendToPhoneCommand}" />
-                                    <MenuItem Header="📋 Copy to Clipboard" Command="{Binding CopyCommand}" />
-                                    <MenuItem Header="⭐ Star / Favorite" Command="{Binding ToggleFavoriteCommand}" />
-                                </ContextMenu>
-                            </Border.ContextMenu>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#252834" />
-                                            <Setter Property="BorderBrush" Value="#3B82F6" />
-                                        </Trigger>
-                                        <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
-                                            <Setter Property="Background" Value="#131418" />
-                                            <Setter Property="BorderBrush" Value="#202229" />
-                                            <Setter Property="Cursor" Value="Arrow" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+    <Grid>
+        <!-- ========================================================= -->
+        <!-- STATE 1: COLLAPSED DYNAMIC NOTCH PILL                     -->
+        <!-- ========================================================= -->
+        <Border x:Name="CollapsedPillBorder"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#121316"
+                BorderBrush="#2C2F3A"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="10,5"
+                Cursor="Hand"
+                MouseLeftButtonDown="CollapsedPill_MouseLeftButtonDown">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" Direction="270" ShadowDepth="3" Opacity="0.55" Color="#000000" />
+            </Border.Effect>
 
-                            <Grid>
-                                <!-- State A: Normal Populated Slot -->
-                                <Grid x:Name="PopulatedSlotGrid">
-                                    <Grid.Style>
-                                        <Style TargetType="Grid">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Grid.Style>
+            <StackPanel x:Name="CollapsedPillContent" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- White-box Black NOVA Clip Logo -->
+                <Border Width="20" Height="20" CornerRadius="6" Background="#FFFFFF" Margin="0,0,8,0">
+                    <Image Source="pack://application:,,,/Resources/logo.png"
+                           Width="13" Height="13"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
 
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                <TextBlock Text="NOVA Clip"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#F8FAFC"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
 
-                                    <!-- Type Icon Pill -->
-                                    <Border Grid.Column="0"
-                                            Width="28" Height="28"
-                                            CornerRadius="6"
-                                            Background="#232632"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,7,0">
-                                        <Path Data="{Binding TypeIconGeometry}"
-                                              Stroke="{Binding TypeBrush}"
-                                              Width="14" Height="14"
-                                              Stretch="Uniform"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              StrokeThickness="1.5" />
-                                    </Border>
+                <Border Width="1" Height="12" Background="#334155" Margin="0,0,8,0" />
 
-                                    <!-- Content Texts -->
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,1,0,0">
-                                        <!-- Top row: Category tag & slot number -->
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,1">
-                                            <TextBlock Text="{Binding TypeLabel}"
-                                                       FontSize="8.5"
-                                                       FontWeight="Bold"
-                                                       Foreground="{Binding TypeBrush}" />
-                                            <TextBlock Text="{Binding SlotNumber, StringFormat=' #{0}'}"
-                                                       FontSize="8"
-                                                       Foreground="#64748B"
-                                                       Margin="2,0,0,0" />
-                                        </StackPanel>
+                <TextBlock Text="{Binding ClockText}"
+                           FontSize="11"
+                           FontWeight="Medium"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center" />
 
-                                        <!-- Title / Preview / Link / Filename (Crisp White) -->
-                                        <TextBlock Text="{Binding Title}"
-                                                   FontSize="11.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#FFFFFF"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   TextWrapping="NoWrap" />
+                <!-- Active Media Indicator Dot -->
+                <Border Background="#10B981"
+                        Width="7" Height="7"
+                        CornerRadius="4"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding MediaInfo.IsActive, Converter={StaticResource BoolToVis}}"
+                        ToolTip="{Binding MediaInfo.Title}" />
+            </StackPanel>
+        </Border>
 
-                                        <!-- Secondary info / domain / size -->
-                                        <TextBlock Text="{Binding SecondaryInfo}"
-                                                   FontSize="9"
-                                                   Foreground="#CBD5E1"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   TextWrapping="NoWrap" />
-                                    </StackPanel>
-                                </Grid>
+        <!-- ========================================================= -->
+        <!-- STATE 2: EXPANDED DYNAMIC NOTCH HUB                       -->
+        <!-- ========================================================= -->
+        <Border x:Name="ExpandedIslandBorder"
+                Background="#121316"
+                BorderBrush="#2C2F3A"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="8,7"
+                MouseLeftButtonDown="Island_MouseLeftButtonDown">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" Direction="270" ShadowDepth="4" Opacity="0.6" Color="#000000" />
+            </Border.Effect>
 
-                                <!-- State B: Empty Slot Placeholder -->
-                                <Grid x:Name="EmptySlotGrid">
-                                    <Grid.Style>
-                                        <Style TargetType="Grid">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Grid.Style>
-                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SlotNumber, StringFormat='Slot {0}'}"
-                                                   FontSize="9"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#475569"
-                                                   HorizontalAlignment="Center" />
-                                        <TextBlock Text="Empty"
-                                                   FontSize="8.5"
-                                                   Foreground="#334155"
-                                                   HorizontalAlignment="Center" />
-                                    </StackPanel>
-                                </Grid>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                                <!-- Copied Feedback Toast Overlay -->
-                                <Border Background="#10B981"
+                <!-- TOP HEADER BAR: Logo + Phone Sync + Notch Tabs + Controls -->
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- White-box Black Logo (Click opens full dashboard) -->
+                    <Button Grid.Column="0"
+                            Command="{Binding OpenFullAppCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0"
+                            Margin="2,0,6,0"
+                            Cursor="Hand"
+                            ToolTip="NOVA Clip Dashboard">
+                        <Border Width="26" Height="26" CornerRadius="7" Background="#FFFFFF">
+                            <Image Source="pack://application:,,,/Resources/logo.png"
+                                   Width="17" Height="17"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                    </Button>
+
+                    <!-- Phone Sync Pill -->
+                    <Button Grid.Column="1"
+                            Command="{Binding OpenPhoneSyncCommand}"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            Padding="7,3"
+                            Margin="0,0,6,0"
+                            Cursor="Hand"
+                            ToolTip="{Binding PhoneSyncHint}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
                                         CornerRadius="8"
-                                        Padding="6,2"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
+                                        Padding="{TemplateBinding Padding}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="📱" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Phone Sync" FontSize="10" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Notch Feature Tabs -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Clips"
+                                Content="📋 Clips" />
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Media"
+                                Content="🎵 Media"
+                                Visibility="{Binding ShowMediaTab, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Shelf"
+                                Content="📁 Shelf"
+                                Visibility="{Binding ShowFileShelfTab, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Controls"
+                                Content="⚡ Controls"
+                                Visibility="{Binding ShowControlsTab, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Notes"
+                                Content="📝 Notes"
+                                Visibility="{Binding ShowNotesTab, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource NotchTabButtonStyle}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="Search"
+                                Content="🔍 Search"
+                                Visibility="{Binding ShowSearchTab, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+
+                    <!-- Right Actions: Clock + Settings + Collapse/Close -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ClockText}"
+                                   FontSize="10.5"
+                                   Foreground="#94A3B8"
+                                   VerticalAlignment="Center"
+                                   Margin="6,0,6,0" />
+                        <Button Command="{Binding OpenSettingsCommand}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="4"
+                                Cursor="Hand"
+                                ToolTip="NOVA Clip Settings">
+                            <Path Data="{StaticResource IconSettings}" Stroke="#94A3B8" StrokeThickness="1.5" Width="13" Height="13" Stretch="Uniform" />
+                        </Button>
+                        <Button Click="CloseButton_Click"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="4"
+                                Cursor="Hand"
+                                ToolTip="Collapse / Hide (Esc)">
+                            <Path Data="{StaticResource IconClose}" Stroke="#64748B" StrokeThickness="1.5" Width="12" Height="12" Stretch="Uniform" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- TAB CONTENT AREA -->
+                <Grid Grid.Row="1">
+                    <!-- TAB 1: CLIPS (4 Slots) -->
+                    <ItemsControl ItemsSource="{Binding RecentSlots}">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Clips">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" Columns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ItemCardViewModel}">
+                                <Border x:Name="BoxBorder"
+                                        CornerRadius="10"
+                                        Background="#1A1C23"
+                                        BorderBrush="#2C2F3C"
+                                        BorderThickness="1"
+                                        Margin="3,0"
+                                        Padding="8,4"
+                                        Height="56"
+                                        Cursor="Hand"
+                                        ToolTip="{Binding Title}"
+                                        PreviewMouseDown="Slot_PreviewMouseDown"
+                                        PreviewMouseMove="Slot_PreviewMouseMove"
+                                        MouseLeftButtonUp="Slot_MouseLeftButtonUp">
+                                    <Border.ContextMenu>
+                                        <ContextMenu Background="#1E293B" BorderBrush="#334155" Foreground="White">
+                                            <MenuItem Header="📱 Send to iPhone" Command="{Binding SendToPhoneCommand}" />
+                                            <MenuItem Header="📋 Copy to Clipboard" Command="{Binding CopyCommand}" />
+                                            <MenuItem Header="⭐ Star / Favorite" Command="{Binding ToggleFavoriteCommand}" />
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Visibility" Value="Collapsed" />
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsCopied}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#252834" />
+                                                    <Setter Property="BorderBrush" Value="#3B82F6" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
+                                                    <Setter Property="Background" Value="#131418" />
+                                                    <Setter Property="BorderBrush" Value="#202229" />
+                                                    <Setter Property="Cursor" Value="Arrow" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconCheck}" Stroke="White" StrokeThickness="2" Width="10" Height="10" Stretch="Uniform" Margin="0,0,4,0" />
-                                        <TextBlock Text="Copied!" FontSize="10" FontWeight="Bold" Foreground="White" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
 
-            <!-- 4. Right Action Buttons -->
-            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,2,0">
-                <Button Command="{Binding OpenFullAppCommand}"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Padding="5"
-                        Cursor="Hand"
-                        ToolTip="Open Full Application">
-                    <Path Data="{StaticResource IconOverview}" Stroke="#94A3B8" StrokeThickness="1.5" Width="13" Height="13" Stretch="Uniform" />
-                </Button>
-                <Button Click="CloseButton_Click"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Padding="5"
-                        Cursor="Hand"
-                        ToolTip="Close (Esc)">
-                    <Path Data="{StaticResource IconClose}" Stroke="#64748B" StrokeThickness="1.5" Width="12" Height="12" Stretch="Uniform" />
-                </Button>
-            </StackPanel>
-        </Grid>
-    </Border>
+                                    <Grid>
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    Width="28" Height="28"
+                                                    CornerRadius="6"
+                                                    Background="#232632"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,7,0">
+                                                <Path Data="{Binding TypeIconGeometry}"
+                                                      Stroke="{Binding TypeBrush}"
+                                                      Width="14" Height="14"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      StrokeThickness="1.5" />
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,1,0,0">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,1">
+                                                    <TextBlock Text="{Binding TypeLabel}" FontSize="8.5" FontWeight="Bold" Foreground="{Binding TypeBrush}" />
+                                                    <TextBlock Text="{Binding SlotNumber, StringFormat=' #{0}'}" FontSize="8" Foreground="#64748B" Margin="2,0,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                <TextBlock Text="{Binding SecondaryInfo}" FontSize="9" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SlotNumber, StringFormat='Slot {0}'}" FontSize="9" FontWeight="SemiBold" Foreground="#475569" HorizontalAlignment="Center" />
+                                                <TextBlock Text="Empty" FontSize="8.5" Foreground="#334155" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Background="#10B981" CornerRadius="8" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCopied}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconCheck}" Stroke="White" StrokeThickness="2" Width="10" Height="10" Stretch="Uniform" Margin="0,0,4,0" />
+                                                <TextBlock Text="Copied!" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- TAB 2: MEDIA CONTROLS -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="12,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Media">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding MediaInfo.Title}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding MediaInfo.Subtitle}" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaPreviousCommand}" Content="⏮ Prev" />
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaPlayPauseCommand}" Content="⏯ Play/Pause" />
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding MediaNextCommand}" Content="Next ⏭" />
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeDownCommand}" Content="🔉" ToolTip="Volume Down" />
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeMuteCommand}" Content="🔇" ToolTip="Mute" />
+                                <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeUpCommand}" Content="🔊" ToolTip="Volume Up" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- TAB 3: FILE SHELF -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Shelf">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="📁 File Shelf — Drop files here to hold &amp; drag out to any folder or app"
+                                           FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                <Button Command="{Binding ClearShelfCommand}"
+                                        HorizontalAlignment="Right"
+                                        Style="{StaticResource NotchActionBtnStyle}"
+                                        Padding="8,3"
+                                        Content="Clear Shelf" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding ShelfItems}" MaxHeight="110">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#232632"
+                                                BorderBrush="#334155"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="8,5"
+                                                Margin="3"
+                                                Cursor="Hand"
+                                                PreviewMouseDown="ShelfItem_PreviewMouseDown"
+                                                PreviewMouseMove="ShelfItem_PreviewMouseMove">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="📄" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                <StackPanel Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding FileSizeDisplay}" FontSize="9" Foreground="#94A3B8" />
+                                                </StackPanel>
+                                                <Button Command="{Binding DataContext.RemoveShelfItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="#94A3B8"
+                                                        Content="✕"
+                                                        FontSize="10"
+                                                        Cursor="Hand" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- TAB 4: QUICK CONTROLS -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="8,6" BorderBrush="#2C2F3C" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Controls">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <WrapPanel HorizontalAlignment="Center">
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeDownCommand}" Content="🔉 Vol -" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeMuteCommand}" Content="🔇 Mute" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding VolumeUpCommand}" Content="🔊 Vol +" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding ScreenSnipCommand}" Content="✂ Screenshot" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenDownloadsCommand}" Content="📥 Downloads" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="ms-settings:network-wifi" Content="📶 Wi-Fi" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="ms-settings:bluetooth" Content="🔷 Bluetooth" />
+                            <Button Style="{StaticResource NotchActionBtnStyle}" Command="{Binding CopyPhoneSyncUrlCommand}" Content="📱 Copy Sync URL" />
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- TAB 5: NOTES & TODO -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Notes">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid Height="130">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Quick Scratchpad Notes -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="📝 Quick Notes (Auto-Saved)" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4" />
+                                <TextBox Grid.Row="1"
+                                         Text="{Binding NotesText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Background="#121316"
+                                         Foreground="#F8FAFC"
+                                         BorderBrush="#334155"
+                                         BorderThickness="1"
+                                         Padding="6"
+                                         FontSize="11.5" />
+                            </Grid>
+
+                            <!-- Todo Checklist -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="✅ Todo (e.g. 'call mum 6pm')" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4" />
+                                <Grid Grid.Row="1" Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding TodoInput, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="#121316"
+                                             Foreground="#F8FAFC"
+                                             BorderBrush="#334155"
+                                             BorderThickness="1"
+                                             Padding="6,4"
+                                             FontSize="11"
+                                             KeyDown="TodoInput_KeyDown" />
+                                    <Button Grid.Column="1"
+                                            Command="{Binding AddTodoCommand}"
+                                            Style="{StaticResource NotchActionBtnStyle}"
+                                            Padding="8,4"
+                                            Margin="4,0,0,0"
+                                            Content="Add" />
+                                </Grid>
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Todos}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox Grid.Column="0"
+                                                              IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                              Command="{Binding DataContext.ToggleTodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                              CommandParameter="{Binding}"
+                                                              VerticalAlignment="Center"
+                                                              Margin="0,0,6,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="11" Foreground="#F8FAFC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding DueHint}" FontSize="9.5" Foreground="#38BDF8" VerticalAlignment="Center" Margin="6,0" />
+                                                    <Button Grid.Column="3"
+                                                            Command="{Binding DataContext.RemoveTodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Foreground="#64748B"
+                                                            Content="✕"
+                                                            FontSize="10"
+                                                            Cursor="Hand" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- TAB 6: QUICK LAUNCH & CALCULATOR -->
+                    <Border Background="#1A1C23" CornerRadius="10" Padding="10,8" BorderBrush="#2C2F3C" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab}" Value="Search">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBox x:Name="QuickSearchBox"
+                                     Text="{Binding QuickSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Background="#121316"
+                                     Foreground="#F8FAFC"
+                                     BorderBrush="#3B82F6"
+                                     BorderThickness="1"
+                                     Padding="8,5"
+                                     FontSize="12"
+                                     Margin="0,0,0,6"
+                                     KeyDown="QuickSearchBox_KeyDown" />
+                            <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding QuickSearchResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.ExecuteQuickLaunchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    HorizontalContentAlignment="Left"
+                                                    Padding="6,4"
+                                                    Cursor="Hand">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>

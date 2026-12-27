@@ -58,6 +58,43 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private double _cornerLauncherOpacity = 0.85;
 
+    // Dynamic Notch & Productivity Hub
+    [ObservableProperty]
+    private bool _notchEnabled = true;
+
+    [ObservableProperty]
+    private bool _notchAutoCollapse = true;
+
+    [ObservableProperty]
+    private bool _notchOpenOnHover = true;
+
+    [ObservableProperty]
+    private bool _notchHideInFullscreen = true;
+
+    [ObservableProperty]
+    private string _notchIdleStyle = "Clock";
+
+    [ObservableProperty]
+    private bool _notchShowClockDate;
+
+    [ObservableProperty]
+    private bool _notchShowMediaTab = true;
+
+    [ObservableProperty]
+    private bool _notchShowFileShelfTab = true;
+
+    [ObservableProperty]
+    private bool _notchShowControlsTab = true;
+
+    [ObservableProperty]
+    private bool _notchShowNotesTab = true;
+
+    [ObservableProperty]
+    private bool _notchShowSearchTab = true;
+
+    [ObservableProperty]
+    private bool _quickLaunchHotkeyEnabled = true;
+
     // Clipboard Monitoring
     [ObservableProperty]
     private bool _monitoringEnabled = true;
@@ -147,6 +184,19 @@ public partial class SettingsViewModel : ObservableObject
         CornerLauncherSize = s.CornerLauncherSize;
         CornerLauncherOpacity = s.CornerLauncherOpacity;
 
+        NotchEnabled = s.NotchEnabled;
+        NotchAutoCollapse = s.NotchAutoCollapse;
+        NotchOpenOnHover = s.NotchOpenOnHover;
+        NotchHideInFullscreen = s.NotchHideInFullscreen;
+        NotchIdleStyle = s.NotchIdleStyle;
+        NotchShowClockDate = s.NotchShowClockDate;
+        NotchShowMediaTab = s.NotchShowMediaTab;
+        NotchShowFileShelfTab = s.NotchShowFileShelfTab;
+        NotchShowControlsTab = s.NotchShowControlsTab;
+        NotchShowNotesTab = s.NotchShowNotesTab;
+        NotchShowSearchTab = s.NotchShowSearchTab;
+        QuickLaunchHotkeyEnabled = s.QuickLaunchHotkeyEnabled;
+
         MonitoringEnabled = s.MonitoringEnabled;
         CaptureText = s.CaptureText;
         CaptureLinks = s.CaptureLinks;
@@ -193,6 +243,19 @@ public partial class SettingsViewModel : ObservableObject
         s.CornerLauncherPosition = CornerLauncherPosition;
         s.CornerLauncherSize = CornerLauncherSize;
         s.CornerLauncherOpacity = CornerLauncherOpacity;
+
+        s.NotchEnabled = NotchEnabled;
+        s.NotchAutoCollapse = NotchAutoCollapse;
+        s.NotchOpenOnHover = NotchOpenOnHover;
+        s.NotchHideInFullscreen = NotchHideInFullscreen;
+        s.NotchIdleStyle = NotchIdleStyle;
+        s.NotchShowClockDate = NotchShowClockDate;
+        s.NotchShowMediaTab = NotchShowMediaTab;
+        s.NotchShowFileShelfTab = NotchShowFileShelfTab;
+        s.NotchShowControlsTab = NotchShowControlsTab;
+        s.NotchShowNotesTab = NotchShowNotesTab;
+        s.NotchShowSearchTab = NotchShowSearchTab;
+        s.QuickLaunchHotkeyEnabled = QuickLaunchHotkeyEnabled;
 
         s.MonitoringEnabled = MonitoringEnabled;
         s.CaptureText = CaptureText;

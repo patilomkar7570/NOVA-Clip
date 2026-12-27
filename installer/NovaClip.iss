@@ -1,10 +1,10 @@
 ; Script generated for Inno Setup 6
-; NOVA Clip Version 1.0.0 Installer
+; NOVA Clip Version 1.1.0 Installer
 
 #define MyAppName "NOVA Clip"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "NOVA Software"
-#define MyAppURL "https://novasoftware.local"
+#define MyAppURL "https://github.com/patilomkar7570/NOVA-Clip"
 #define MyAppExeName "NOVA.Clip.App.exe"
 
 [Setup]
@@ -43,6 +43,8 @@ Name: "startupicon"; Description: "Launch NOVA Clip automatically on Windows sta
 [Files]
 Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\assets\icon.ico"; DestDir: "{app}\Resources"; DestName: "app.ico"; Flags: ignoreversion
+Source: "..\assets\licenses\*"; DestDir: "{app}\assets\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Resources\app.ico"
